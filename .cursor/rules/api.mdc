@@ -1,0 +1,30 @@
+---
+description: 请求封装、业务服务、测试隔离、请求身份和 Vite 代理约束。
+globs:
+  - "src/api/*.ts"
+  - "src/api/**/*.ts"
+  - "src/lib/auth/**/*.ts"
+  - "src/stores/authStore.ts"
+  - "src/lib/resources/services/*.ts"
+  - "vite.config.ts"
+  - ".env.example"
+alwaysApply: false
+---
+
+# API 与代理
+
+- 后端返回数据按已确认协议直接使用，具体边界遵循 [AI 开发补充规范](ai-development.mdc)；未经用户明确指示，不新增存在性、类型、格式检查、兼容或兜底，协议不符时先说明差异并询问处理方式。
+- 优先检查 `src/api/<功能>.ts` 的现有业务接口、`src/api/types.ts` 的 DTO 与 `src/api/client.ts` 的封装。普通 JSON 请求复用 `request`，流请求复用 `apiFetch`，不建立第二套请求体系。
+- 普通请求、流请求与公共任务共用 Axios 请求拦截器；请求身份只取 `localStorage.access_token`，不按 URL 名称排除 Bearer。
+- 普通服务按 Axios 配置使用 params/data，流请求按 RequestInit 序列化 body 并设置内容类型；媒体上传申请和查询使用 JSON 契约及 requestEnvelope，签名传输独立 fetch 发送原始 File，不保留旧 FormData 业务接口。
+- API 基址以 `API_BASE` 和 `VITE_API_BASE` 为准；开发代理配置在 `vite.config.ts`。变更前区分直连地址和经代理的请求。
+- 普通请求与 `apiFetch` 均无内置 Mock 分流；测试 Mock 由验证环境隔离，不把测试拦截当作应用请求路由。
+- 保留 `src/api/client.ts` 的幂等请求重试及独立的 401 身份恢复边界；不要为写请求增加可能重复提交的自动重试。具体次数和触发条件见 `docs/engineering/requests.md`。
+- 身份、401 和登出行为需同时检查 `src/stores/authStore.ts` 与 `src/api/client.ts` 的请求及响应拦截器。
+- 聊天流式响应复用 `src/api/sse.ts` 的解析器及 `src/api/chat.ts` 的流方法，不用普通 JSON 响应处理替代。
+- 保存画布时保留 `src/lib/flows/cardBundleSave.ts` 的项目、画布和卡片包版本约束；共享协议使用工作区既有导入。
+
+事实与入口：`docs/engineering/requests.md`、`docs/README.md` 和 `.cursor/docs/request-proxy.md`。每次接口代码修改同步更新对应功能的数据格式、字段与示例。
+
+- 浏览器隔离验证须拦截真实网络；资源与部分事件流有独立请求路径，不能仅依赖公共请求封装。
+- `getAuthToken()` 只读取 `localStorage.access_token`；拦截器始终以它覆盖或移除 Authorization，并写入当前 pathname 的 `x-menu-path`。身份模块不读写 Cookie 或旧 Token 键。

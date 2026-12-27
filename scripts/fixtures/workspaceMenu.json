@@ -1,0 +1,185 @@
+{
+  "code": 200,
+  "msg": "请求成功",
+  "data": {
+    "product_code": "design",
+    "menu_tree": [
+      {
+        "code": "studio",
+        "type": "page",
+        "name": "工作台",
+        "path": "/design/studio",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "hidden_entry": true,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "home",
+        "type": "page",
+        "name": "首页",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "path": "/design",
+        "hidden_entry": false,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "chat_image",
+        "type": "page",
+        "name": "Image",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "path": "/generate-media/chat-image",
+        "hidden_entry": false,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "chat_reel",
+        "type": "page",
+        "name": "Reel",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "path": "/generate-media/chat-reel",
+        "hidden_entry": false,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "projects",
+        "type": "page",
+        "name": "项目",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "path": "/design/projects",
+        "hidden_entry": false,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "spaces",
+        "type": "page",
+        "name": "我的空间",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "path": "/design/spaces",
+        "hidden_entry": false,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "skills",
+        "type": "page",
+        "name": "Skill库",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "path": "/design/skills",
+        "hidden_entry": false,
+        "open_in_new_tab": false,
+        "allowed": true,
+        "children": [],
+        "actions": []
+      },
+      {
+        "code": "other",
+        "type": "directory",
+        "name": "AI工具",
+        "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+        "children": [
+          {
+            "code": "image",
+            "type": "directory",
+            "name": "图片生成",
+            "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+            "children": [
+              {
+                "code": "edit",
+                "type": "page",
+                "name": "多图参考",
+                "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+                "path": "/generate-media/image/img-edit",
+                "hidden_entry": false,
+                "open_in_new_tab": true,
+                "allowed": true,
+                "children": [],
+                "actions": []
+              }
+            ]
+          },
+          {
+            "code": "ai_image",
+            "type": "directory",
+            "name": "图片修改",
+            "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+            "children": [
+              {
+                "code": "ai_chat",
+                "type": "page",
+                "name": "对话改图",
+                "path": "/generate-media/image-edit/img-ai-chat",
+                "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+                "hidden_entry": false,
+                "open_in_new_tab": true,
+                "allowed": true,
+                "children": [],
+                "actions": []
+              }
+            ]
+          },
+          {
+            "code": "geo",
+            "type": "directory",
+            "name": "视频生成",
+            "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+            "children": [
+              {
+                "code": "geo_overview",
+                "type": "page",
+                "name": "文生视频",
+                "path": "/generate-media/video/video-generation",
+                "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+                "hidden_entry": false,
+                "open_in_new_tab": true,
+                "allowed": true,
+                "children": [],
+                "actions": []
+              },
+              {
+                "code": "geo_overview",
+                "type": "page",
+                "name": "图生视频",
+                "path": "/generate-media/video/img-video",
+                "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+                "hidden_entry": false,
+                "open_in_new_tab": true,
+                "allowed": true,
+                "children": [],
+                "actions": []
+              },
+              {
+                "code": "geo_overview",
+                "type": "page",
+                "name": "视频扩展",
+                "path": "/generate-media/video/video-extend",
+                "icon": "https://me-oss-1327204833.cos.ap-shanghai.myqcloud.com/icon/history-session/image.png",
+                "hidden_entry": false,
+                "open_in_new_tab": true,
+                "allowed": true,
+                "children": [],
+                "actions": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

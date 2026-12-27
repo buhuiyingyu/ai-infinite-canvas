@@ -1,0 +1,73 @@
+/* 统一 Entity 裁剪插件的三等分网格与四角 L 形拖拽手柄。 */
+.entity-image-crop {
+  --rc-focus-color: var(--primary);
+
+  .ReactCrop__crop-selection {
+    background-image: none !important;
+    animation: none !important;
+    outline: 1px solid rgba(255, 255, 255, 0.95);
+    outline-offset: -1px;
+  }
+
+  .ReactCrop__rule-of-thirds-vt::before,
+  .ReactCrop__rule-of-thirds-vt::after,
+  .ReactCrop__rule-of-thirds-hz::before,
+  .ReactCrop__rule-of-thirds-hz::after {
+    background-color: rgba(255, 255, 255, 0.7);
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+  }
+
+  .ReactCrop__rule-of-thirds-vt,
+  .ReactCrop__rule-of-thirds-hz {
+    pointer-events: none;
+  }
+
+  .ReactCrop__drag-bar,
+  .ReactCrop__drag-handle:is(.ord-n, .ord-e, .ord-s, .ord-w) {
+    display: none;
+  }
+
+  .ReactCrop__drag-handle:is(.ord-nw, .ord-ne, .ord-sw, .ord-se) {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    transform: none;
+
+    &::after {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      content: '';
+      filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+    }
+  }
+
+  .ReactCrop__drag-handle.ord-nw::after {
+    top: 0;
+    left: 0;
+    border-top: 3px solid white;
+    border-left: 3px solid white;
+  }
+
+  .ReactCrop__drag-handle.ord-ne::after {
+    top: 0;
+    right: 0;
+    border-top: 3px solid white;
+    border-right: 3px solid white;
+  }
+
+  .ReactCrop__drag-handle.ord-sw::after {
+    bottom: 0;
+    left: 0;
+    border-bottom: 3px solid white;
+    border-left: 3px solid white;
+  }
+
+  .ReactCrop__drag-handle.ord-se::after {
+    right: 0;
+    bottom: 0;
+    border-right: 3px solid white;
+    border-bottom: 3px solid white;
+  }
+}

@@ -1,0 +1,202 @@
+/* 提供创作档案媒体布局及空间页批量操作栏样式，入口各自覆盖画幅。 */
+// 选择按钮独立覆盖通用按钮的按压位移及选中底色；只淡入淡出，不移动卡片上的标记。
+.archive-media-select {
+  top: 7px;
+  right: 7px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: rgba(12, 14, 24, .22);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+  transform: none;
+  translate: none;
+  transition: opacity 150ms;
+  &:hover { background: rgba(12, 14, 24, .22); color: #fff; }
+  &[aria-pressed='true'] {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    background: #7b5bff;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(123, 91, 255, .4);
+  }
+  &:focus-visible { outline: 2px solid #7b5bff; outline-offset: 3px; }
+  svg, svg path { fill: none; stroke: currentColor; }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+// 背景独立保持加宽后的尺寸，让实际操作内容与页面卡片边界对齐。
+.archive-page-batch-position::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1344px, calc(100% - 16px));
+  background: var(--popover);
+  border-top: 1px solid var(--border);
+}
+
+// 两处档案选择摘要共用参考站的叠图与文字尺寸。
+.archive-selection-summary {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+.archive-selection-thumbs {
+  display: flex;
+  align-items: center;
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: -8px;
+    border: 2px solid #fff;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #e9edf3;
+    color: #6b7383;
+    box-shadow: 0 1px 3px rgba(30, 40, 60, .12);
+  }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+.archive-selection-count {
+  margin-left: 10px;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #1a1d23;
+  b { font-weight: 600; color: #7b5bff; }
+}
+.archive-selection-clear {
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7383;
+  cursor: pointer;
+  &:enabled:hover { color: #1a1d23; }
+  &:disabled { cursor: default; opacity: .5; }
+}
+
+// 空间页与画布档案底栏共用按钮外观，禁用或加载时不触发悬停变化。
+.archive-page-batch-add,
+.archive-page-batch-delete {
+  height: 36px;
+  border-radius: 10px;
+  font-size: 13px;
+  gap: 6px;
+  transform: none;
+}
+.archive-page-batch-add {
+  padding: 0 16px;
+  border: 0;
+  background: #7b5bff;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(123, 91, 255, 0.25);
+  transition: background 150ms, box-shadow 150ms;
+  &:enabled:hover { background: #6a48f5; }
+  &:disabled { background: #f1f4f8; color: #9aa3b2; box-shadow: none; opacity: 1; }
+}
+.archive-page-batch-delete {
+  width: auto;
+  padding: 0 14px;
+  border: 1px solid #e4e8ee;
+  background: #fff;
+  color: #e5484d;
+  font-weight: 400;
+  box-shadow: none;
+  &:enabled:hover { background: #f7f9fc; border-color: #ced5df; color: #e5484d; }
+}
+
+@layer components {
+.asset-center-panel-card-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.asset-center-panel-card-image,
+.asset-center-panel-card-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 播放器绝对定位在既有画幅内，窄卡压缩音波高度，给上下角落控件留出空间。 */
+.archive-audio-player {
+  container-type: inline-size;
+}
+.archive-audio-player-content {
+  position: absolute;
+  inset: 28px 10px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(4px, 3cqw, 18px);
+}
+.archive-audio-waveform {
+  width: 100%;
+  height: clamp(12px, 18cqw, 40px);
+  min-height: 0;
+  flex-shrink: 1;
+}
+.space-archive .archive-audio-player-content {
+  /* 音波占据上方剩余空间，时间和播放按钮固定在底部安全区上沿。 */
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(8px, 6cqw, 12px);
+}
+.space-archive .archive-audio-waveform {
+  align-self: center;
+  height: 100%;
+  max-height: 88px;
+}
+.archive-audio-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+.archive-audio-controls button {
+  width: clamp(24px, 16cqw, 32px);
+  height: clamp(24px, 16cqw, 32px);
+}
+/* 仅播放按钮悬停或键盘聚焦时隐藏；鼠标点击留下的焦点不阻止移开后恢复。 */
+.asset-center-panel-card-item:has(.archive-audio-controls button:is(:hover, :focus-visible)) > button[aria-pressed='false']:not(:focus-visible) {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+// 音视频角标随接口时长内容自适应宽度，缺失时长时仅显示图标。
+.asset-center-panel-card-kind-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px 0 5px;
+  border-radius: 6px;
+  background: rgb(12 14 24 / 55%);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  svg { flex-shrink: 0; }
+}
+}

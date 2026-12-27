@@ -1,0 +1,114 @@
+/* 维护全局原生滚动条、复杂状态、编辑器内容和画布几何；普通外观使用组件与 Tailwind。 */
+@layer components {
+:root .glass {
+  background: var(--card);
+  border: none;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+:root .panel-arrow {
+  display: none;
+}
+:root .react-flow__controls-button {
+  border: none !important;
+}
+:root .react-flow__controls-button svg {
+  stroke: currentColor !important;
+}
+/* Canvas perf: backdrop blur is expensive while the graph is moving underneath */
+.tc-canvas[data-viewport-moving="true"] .glass,
+.tc-canvas[data-dragging="true"] .glass,
+.tc-canvas[data-viewport-moving="true"] .react-flow__controls,
+.tc-canvas[data-dragging="true"] .react-flow__controls {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* 框选、打组预览和选中组共用相同的填充与描边颜色。 */
+@canvas-selection-fill: rgba(123, 91, 255, 0.1);
+:root {
+  --tc-selection-stroke: rgba(123, 91, 255, 0.86);
+}
+:root .react-flow__selection,
+:root .react-flow__nodesselection-rect,
+:root .tc-group-preview {
+  background: @canvas-selection-fill !important;
+  box-sizing: border-box;
+  border: 1px dashed var(--tc-selection-stroke) !important;
+  border-radius: 6px;
+}
+/* 组壳沿用自身的边框占位，选中时不再叠加外光晕。 */
+.tc-group-node__shell {
+  background: rgba(238, 240, 255, 0.5);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.tc-group-node__shell:hover,
+.tc-group-node__shell[data-selected="true"] {
+  background: @canvas-selection-fill;
+}
+.tc-group-node__shell[data-selected="true"] {
+  box-shadow: none;
+}
+/* 多选预览负责着色，原生矩形保留整体拖动和键盘命中。 */
+:root .tc-canvas[data-group-preview="true"] .react-flow__nodesselection-rect {
+  background: transparent !important;
+  border: none !important;
+}
+/* 左右加号由节点控制尺寸，随卡片叠放。 */
+:root .react-flow__handle:not(.tc-handle--plus) {
+  width: 12px;
+  height: 12px;
+  z-index: 3;
+}
+/* 在视口内依次绘制连线、组背景、剪刀和普通节点。剪刀与普通节点沿用标签层在前的 DOM 顺序。 */
+.tc-canvas__flow .react-flow__edges {
+  z-index: -2;
+}
+/* 覆盖 React Flow 选中组时写入的内联层级，组内成员是同级元素，不随组背景下沉。 */
+.tc-canvas__flow .react-flow__node-groupNode {
+  z-index: -1 !important;
+}
+:root .react-flow__edge-path {
+  opacity: 0.9;
+}
+:root .react-flow__edge:hover .react-flow__edge-path {
+  opacity: 1;
+}
+// 低优先级规则同时覆盖页面和内部滚动区，让导航与 Skill 面板保留各自的隐藏样式。
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-ux-panel]::-webkit-scrollbar,
+[data-ux-panel] *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+// 非 auto 的标准属性会接管滑块绘制，仅在不支持伪元素时启用原生配色。
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  [data-ux-panel] {
+    scrollbar-width: thin;
+  }
+}
+[data-dragging="true"] .react-flow__node:not(.selected) {
+  opacity: 0.45;
+  transition: opacity 0.12s ease;
+}
+}

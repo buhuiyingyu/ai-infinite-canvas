@@ -1,0 +1,45 @@
+/* 共用空间页与画布创作档案的排序、时间按钮及 Portal 菜单外观。 */
+@layer utilities {
+  /* 固定文字行高并清除纵向内边距，让 flex 将文字和箭头在按钮内垂直居中。 */
+  .space-archive-filter-trigger {
+    width: 92px;
+    height: 36px;
+    padding-block: 0;
+    padding-inline: 12px;
+    border: 1px solid #e1e5ee;
+    border-radius: 10px;
+    background: var(--background);
+    color: #475569;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 400;
+    gap: 6px;
+
+    svg { width: 12px; height: 12px; }
+    &:hover, &[aria-expanded="true"] { background: var(--background); border-color: #cbd5e1; }
+  }
+
+  /* Portal 菜单通过独立类限定范围；选中态保留单选语义，以紫色文字代替勾选图标。 */
+  .space-archive-filter-menu {
+    width: 160px;
+    min-width: 160px;
+    padding: 6px;
+    border: 1px solid #e1e5ee;
+    border-radius: 10px;
+    background: var(--background);
+    box-shadow: 0 8px 24px #18203414;
+
+    [data-slot="dropdown-menu-radio-item"] {
+      min-height: 33px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--foreground);
+
+      &:hover, &:focus, &[data-highlighted] { background: #f7f8fa; }
+      &[aria-checked="true"] { color: #8b5cf6; }
+    }
+    [data-slot="dropdown-menu-radio-item-indicator"] { display: none; }
+  }
+
+}

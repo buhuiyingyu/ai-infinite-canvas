@@ -1,0 +1,31 @@
+---
+description: 登录、角色、上传、外部资源和生成内容的安全边界。
+globs:
+  - "src/lib/auth/**/*.ts"
+  - "src/stores/authStore.ts"
+  - "src/api/*.ts"
+  - "src/api/**/*.ts"
+  - "src/lib/resources/**/*.ts"
+  - "src/stores/resourceRuntimeStore.ts"
+  - "src/stores/uploadRuntimeStore.ts"
+  - "src/page/canvaspage/chat/**/*.{ts,tsx}"
+  - "src/page/canvaspage/nodes/taskNode/**/*.{ts,tsx}"
+  - "src/app/App.tsx"
+  - "src/main.tsx"
+  - "src/page/**/*{Modal,Panel,Host}.tsx"
+  - "src/lib/download.ts"
+alwaysApply: false
+---
+
+# 安全边界
+
+- 不在文档、日志、测试样例中写入真实密钥、令牌和私密内容；不为排查问题打印环境文件中的秘密。
+- 修改鉴权时检查 `src/stores/authStore.ts`、`src/api/client.ts` 的 Axios 拦截器和请求身份封装，区分 HTTP 鉴权失败与任务业务错误；HTTP 401 沿用共用身份恢复流程，任务业务错误不能直接触发退出；同步更新 `docs/engineering/requests.md`。
+- 角色 UI 不能代替服务端授权；涉及管理功能时核查实际服务端授权，不将开发行为描述为生产权限。
+- 修改上传和外部资源加载时保留已有格式、大小及来源检查；资源生命周期沿用 `src/lib/resources/`、`src/stores/resourceRuntimeStore.ts` 和 `src/stores/uploadRuntimeStore.ts` 中的实现。
+- HTML、富文本、生成页面预览和消息来源属于外部内容边界；改动实际涉及渲染时核查净化、iframe 隔离与消息来源校验，不为无关改动扩展安全工程。
+- 对外链、下载和跨窗口消息保留已有的协议、来源及资源释放约束。
+
+核查入口见 `.cursor/docs/known-risks.md`。
+
+- 当前默认和 clear 后的用户状态均为 `null`；无 Token 时跳转站点登录页，不能从开发页面可见性推断服务端授权。

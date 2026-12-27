@@ -1,0 +1,26 @@
+// 节点顶部与多选打组操作条共用按钮样式，菜单和提示词弹窗通过 Portal 独立渲染。
+.graph-action-toolbar button {
+  height: 31px;
+  padding: 6px 10px;
+  gap: 6px;
+  border: 0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: #fff;
+  font-size: 13.5px;
+  line-height: 19px;
+  font-weight: 600;
+
+  > svg { width: 14px; height: 14px; stroke-width: 2; }
+
+  &[data-icon-only] {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    > svg { width: 15px; height: 15px; }
+  }
+
+  // 展开菜单后保留触发器高亮，禁用和加载状态沿用公共按钮的反馈。
+  &:enabled:is(:hover, [aria-expanded='true']) { background-color: rgb(255 255 255 / 10%); }
+  &:enabled:active { background-color: rgb(255 255 255 / 16%); }
+}

@@ -1,0 +1,57 @@
+/* 仅保留复杂状态、编辑器内容和画布几何；普通外观使用组件与 Tailwind。 */
+@layer components {
+:root .tc-ai-chat__bubble-logo {
+  border-radius: 8px;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  cursor: pointer;
+}
+/* 用外边距跟随 Logo，避免 transform 位移被状态点既有的脉冲缩放动画覆盖。 */
+:root .tc-ai-chat__bubble-status {
+  transition: margin-top 160ms ease;
+}
+/* 同步移动品牌图片和状态点，不改变入口占位或右侧操作条的位置。 */
+@media (hover: hover) and (pointer: fine) {
+  :root .tc-ai-chat__bubble-logo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgb(73 83 248 / 28%);
+  }
+  :root .tc-ai-chat__bubble-logo:hover + .tc-ai-chat__bubble-status {
+    margin-top: -2px;
+  }
+}
+/* 固定为右侧操作条的 46px 高度，避免 Logo 缩小后容器随内容变矮、底部对齐导致下沉。 */
+:root .tc-ai-chat--compact:has(.tc-ai-chat__bubble-logo) {
+  left: 19px;
+  height: 46px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  filter: drop-shadow(0 3px 6px rgb(73 83 248 / 20%));
+}
+@media (max-width: 480px) {
+  :root .tc-ai-chat--compact:has(.tc-ai-chat__bubble-logo) {
+    bottom: max(96px, calc(env(safe-area-inset-bottom) + 80px));
+  }
+}
+:root .tc-ai-chat__bubble-logo:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.ai-chat-entry-tooltip {
+  padding: 7px 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .tc-ai-chat__bubble-logo,
+  :root .tc-ai-chat__bubble-logo:hover,
+  :root .tc-ai-chat__bubble-status,
+  :root .tc-ai-chat__bubble-logo:hover + .tc-ai-chat__bubble-status {
+    transition: none;
+    transform: none;
+    margin-top: 0;
+  }
+  .ai-chat-entry-tooltip {
+    animation: none;
+  }
+  .tc-ai-chat__bubble-status {
+    animation: none;
+  }
+}
+}

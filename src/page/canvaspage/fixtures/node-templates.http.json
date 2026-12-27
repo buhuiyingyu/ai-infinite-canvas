@@ -1,0 +1,496 @@
+{
+  "code": 200,
+  "message": "请求成功",
+  "data": {
+    "templates": {
+      "text": {
+        "nodes": [
+          {
+            "id": "",
+            "version": 0,
+            "kind": "text",
+            "source": "generate",
+            "name": "",
+            "position": {
+              "x": null,
+              "y": null
+            },
+            "size": {
+              "width": null,
+              "height": null
+            },
+            "status": {
+              "state": "idle",
+              "error": null,
+              "job_id": null
+            },
+            "connections": {
+              "incoming": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ],
+              "outgoing": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ]
+            },
+            "inputs": {
+              "prompt": "",
+              "skills": [],
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "parameters": {},
+              "media_inputs": [
+                {
+                  "type": "",
+                  "id": "",
+                  "name": "",
+                  "range": null
+                }
+              ]
+            },
+            "content": {
+              "results": [
+                {
+                  "id": "",
+                  "text": "",
+                  "media_type": "text"
+                }
+              ],
+              "selected_result_id": ""
+            },
+            "node_type": "task",
+            "group_id": null
+          }
+        ]
+      },
+      "image": {
+        "nodes": [
+          {
+            "id": "",
+            "version": 0,
+            "kind": "image",
+            "source": "generate",
+            "name": "",
+            "position": {
+              "x": null,
+              "y": null
+            },
+            "size": {
+              "width": null,
+              "height": null
+            },
+            "status": {
+              "state": "idle",
+              "error": null,
+              "job_id": null
+            },
+            "connections": {
+              "incoming": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ],
+              "outgoing": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ]
+            },
+            "inputs": {
+              "prompt": "",
+              "skills": [],
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "parameters": {
+                "resolution": "",
+                "aspect_ratio": ""
+              },
+              "media_inputs": [
+                {
+                  "type": "",
+                  "id": "",
+                  "name": "",
+                  "range": null
+                }
+              ]
+            },
+            "content": {
+              "results": [
+                {
+                  "id": "",
+                  "name": "",
+                  "url": "",
+                  "width": null,
+                  "height": null,
+                  "resolution": "",
+                  "parameters": {
+                    "resolution": "",
+                    "aspect_ratio": ""
+                  },
+                  "aspect_ratio": "",
+                  "media_type": "image",
+                  "asset_id": "",
+                  "is_asset_registered": false,
+                  "http_url": "",
+                  "file_format": "",
+                  "thumbnail_url": ""
+                }
+              ],
+              "selected_result_id": ""
+            },
+            "node_type": "task",
+            "group_id": null
+          }
+        ]
+      },
+      "video": {
+        "nodes": [
+          {
+            "id": "",
+            "version": 0,
+            "kind": "video",
+            "source": "generate",
+            "name": "",
+            "position": {
+              "x": null,
+              "y": null
+            },
+            "size": {
+              "width": null,
+              "height": null
+            },
+            "status": {
+              "state": "idle",
+              "error": null,
+              "job_id": null
+            },
+            "connections": {
+              "incoming": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ],
+              "outgoing": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ]
+            },
+            "inputs": {
+              "prompt": "",
+              "skills": [],
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "capability": "",
+              "parameters": {
+                "resolution": "",
+                "aspect_ratio": "",
+                "duration_seconds": null,
+                "enable_audio": false
+              },
+              "media_inputs": [
+                {
+                  "type": "",
+                  "id": "",
+                  "name": "",
+                  "range": null
+                }
+              ]
+            },
+            "content": {
+              "results": [
+                {
+                  "id": "",
+                  "name": "",
+                  "url": "",
+                  "width": null,
+                  "height": null,
+                  "parameters": {
+                    "resolution": "",
+                    "aspect_ratio": "",
+                    "duration_seconds": null,
+                    "enable_audio": false
+                  },
+                  "media_type": "video",
+                  "asset_id": "",
+                  "is_asset_registered": false,
+                  "http_url": "",
+                  "file_format": "",
+                  "thumbnail_url": ""
+                }
+              ],
+              "selected_result_id": ""
+            },
+            "node_type": "task",
+            "group_id": null
+          }
+        ]
+      },
+      "audio": {
+        "nodes": [
+          {
+            "id": "",
+            "version": 0,
+            "kind": "audio",
+            "source": "generate",
+            "name": "",
+            "position": {
+              "x": null,
+              "y": null
+            },
+            "size": {
+              "width": null,
+              "height": null
+            },
+            "status": {
+              "state": "idle",
+              "error": null,
+              "job_id": null
+            },
+            "connections": {
+              "incoming": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ],
+              "outgoing": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ]
+            },
+            "inputs": {
+              "prompt": "",
+              "skills": [],
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "parameters": {},
+              "media_inputs": [
+                {
+                  "type": "",
+                  "id": "",
+                  "name": "",
+                  "range": null
+                }
+              ]
+            },
+            "content": {
+              "results": [
+                {
+                  "id": "",
+                  "name": "",
+                  "url": "",
+                  "media_type": "audio",
+                  "asset_id": "",
+                  "is_asset_registered": false,
+                  "http_url": "",
+                  "file_format": ""
+                }
+              ],
+              "selected_result_id": ""
+            },
+            "node_type": "task",
+            "group_id": null
+          }
+        ]
+      },
+      "entity": {
+        "nodes": [
+          {
+            "id": "",
+            "version": 0,
+            "kind": "entity",
+            "source": "entity",
+            "name": "",
+            "position": {
+              "x": null,
+              "y": null
+            },
+            "size": {
+              "width": null,
+              "height": null
+            },
+            "status": {
+              "state": "idle",
+              "error": null,
+              "job_id": null
+            },
+            "connections": {
+              "incoming": [],
+              "outgoing": []
+            },
+            "inputs": {},
+            "content": {
+              "results": [
+                {
+                  "id": "",
+                  "name": "",
+                  "url": "",
+                  "type": "main",
+                  "description": "",
+                  "width": null,
+                  "height": null,
+                  "resolution": "",
+                  "size": null,
+                  "aspect_ratio": "",
+                  "media_type": "image",
+                  "asset_id": "",
+                  "is_asset_registered": false,
+                  "http_url": "",
+                  "file_format": "",
+                  "thumbnail_url": "",
+                  "function_type": ""
+                },
+                {
+                  "id": "",
+                  "name": "",
+                  "url": "",
+                  "type": "triple",
+                  "description": "",
+                  "width": null,
+                  "height": null,
+                  "resolution": "",
+                  "size": null,
+                  "aspect_ratio": "",
+                  "media_type": "image",
+                  "asset_id": "",
+                  "is_asset_registered": false,
+                  "http_url": "",
+                  "file_format": "",
+                  "thumbnail_url": "",
+                  "function_type": ""
+                },
+                {
+                  "id": "",
+                  "name": "",
+                  "url": "",
+                  "type": "audio",
+                  "media_type": "audio",
+                  "asset_id": "",
+                  "is_asset_registered": false,
+                  "http_url": "",
+                  "file_format": ""
+                }
+              ],
+              "selected_result_id": ""
+            },
+            "node_type": "task",
+            "group_id": null
+          }
+        ]
+      },
+      "group": {
+        "group_data": {
+          "id": "",
+          "version": 0,
+          "kind": "group",
+          "name": "",
+          "position": {
+            "x": null,
+            "y": null
+          },
+          "size": {
+            "width": null,
+            "height": null
+          },
+          "source": "",
+          "node_type": "group"
+        },
+        "nodes": [
+          {
+            "id": "",
+            "version": 0,
+            "kind": "text",
+            "source": "generate",
+            "name": "",
+            "position": {
+              "x": null,
+              "y": null
+            },
+            "size": {
+              "width": null,
+              "height": null
+            },
+            "status": {
+              "state": "idle",
+              "error": null,
+              "job_id": null
+            },
+            "connections": {
+              "incoming": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ],
+              "outgoing": [
+                {
+                  "id": "",
+                  "role": "",
+                  "order": null
+                }
+              ]
+            },
+            "inputs": {
+              "prompt": "",
+              "skills": [],
+              "model": {
+                "id": "",
+                "version": ""
+              },
+              "parameters": {},
+              "media_inputs": [
+                {
+                  "type": "",
+                  "id": "",
+                  "name": "",
+                  "range": null
+                }
+              ]
+            },
+            "content": {
+              "results": [
+                {
+                  "id": "",
+                  "text": "",
+                  "media_type": "text"
+                }
+              ],
+              "selected_result_id": ""
+            },
+            "node_type": "task",
+            "group_id": ""
+          }
+        ]
+      }
+    }
+  }
+}

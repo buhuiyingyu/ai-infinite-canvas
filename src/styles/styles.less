@@ -1,0 +1,674 @@
+/* 仅保留复杂状态、编辑器内容和画布几何；普通外观使用组件与 Tailwind。 */
+@layer components {
+:root {
+  --tc-ai-chat-reserved-width: 0px;
+  --tc-ai-chat-panel-width: 480px;
+  /* 连线句柄热区：越大越容易误触；适当收紧以提升精确度 */
+  --handle-hit-outside: 20px;
+  --handle-hit-inside: 8px;
+  --handle-hit-vertical: 18px;
+  --handle-color-image: var(--primary);
+  --handle-color-audio: #20c997;
+  --handle-color-subtitle: #fab005;
+  --handle-color-video: #845ef7;
+  --handle-color-any: rgba(60, 60, 67, 0.6);
+  --handle-surface: rgba(255, 255, 255, 0.96);
+  --handle-border: rgba(0, 0, 0, 0.12);
+  --tc-snap-outline: rgba(73, 83, 248, 0.3);
+  --tc-snap-shadow: 0 0 0 3px rgba(73, 83, 248, 0.25), 0 0 26px rgba(73, 83, 248, 0.1);
+}
+/* Portal 保留父子 DOM 关系；嵌套弹窗只在父层内部升到 80，覆盖父菜单与 Tooltip。 */
+.ui-modal-layer {
+  position: relative;
+  isolation: isolate;
+  z-index: 50;
+}
+.ui-panel-layer {
+  z-index: 30;
+}
+.ui-modal-layer .ui-modal-layer {
+  z-index: 80;
+}
+body {
+  min-height: 100%;
+}
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+}
+html,
+body {
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+html:has(.app-shell-main-box),
+body:has(.app-shell-main-box) {
+  scrollbar-gutter: auto;
+}
+#root {
+  position: relative;
+  isolation: isolate;
+}
+#root::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px), linear-gradient(0deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: 0.08;
+  z-index: -1;
+}
+.react-flow__node-taskNode,
+.react-flow__node-taskNode:hover,
+.react-flow__node-taskNode:focus,
+.react-flow__node-taskNode:focus-visible,
+.react-flow__node-taskNode:focus-within,
+.react-flow__node-taskNode.selected,
+.react-flow__node-groupNode,
+.react-flow__node-groupNode:hover,
+.react-flow__node-groupNode:focus,
+.react-flow__node-groupNode:focus-visible,
+.react-flow__node-groupNode:focus-within,
+.react-flow__node-groupNode.selected {
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+/* 聊天紧凑布局允许输入区收缩，避免挤出相邻操作。 */
+.tc-ai-chat__compact-left,
+.tc-ai-chat__compact-right {
+  min-width: 0;
+}
+.tc-ai-chat__compact-row .tc-ai-chat__composer-shell {
+  flex: 1 1 0;
+}
+.tc-ai-chat__attached-doc {
+  padding: 4px 6px 4px 8px;
+}
+.tc-ai-chat__attached-doc-meta {
+  padding: 2px 4px;
+}
+.tc-ai-chat--drag-over::after {
+  content: "拖入此处上传文件（图片 / TXT / Markdown）";
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgba(120, 170, 255, 0.65);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  pointer-events: none;
+  z-index: 50;
+}
+.tc-ai-chat--expanded .tc-ai-chat__composer-shell {
+  margin-top: auto;
+}
+.tc-ai-chat--dock-left.tc-ai-chat--expanded .tc-ai-chat__composer {
+  position: relative;
+}
+.tc-ai-chat-bubble__content {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+@keyframes tcAiChatBubbleStatusPulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+.tc-ai-chat-markdown > :first-child {
+  margin-top: 0;
+}
+.tc-ai-chat-markdown > :last-child {
+  margin-bottom: 0;
+}
+.tc-ai-chat-markdown__paragraph,
+.tc-ai-chat-markdown__list,
+.tc-ai-chat-markdown__blockquote,
+.tc-ai-chat-markdown__pre,
+.tc-ai-chat-markdown__table-scroll {
+  margin: 0 0 0.75rem;
+}
+.tc-ai-chat-markdown__heading {
+  margin: 0 0 0.75rem;
+}
+.tc-ai-chat-markdown__heading--h3,
+.tc-ai-chat-markdown__heading--h4 {
+  font-size: 0.98rem;
+}
+.tc-ai-chat-markdown__list {
+  padding-left: 1.25rem;
+}
+.tc-ai-chat-markdown__list-item + .tc-ai-chat-markdown__list-item {
+  margin-top: 0.3rem;
+}
+.tc-ai-chat-markdown__blockquote {
+  padding-left: 0.9rem;
+  border-left: 2px solid rgba(73, 83, 248, 0.35);
+}
+.tc-ai-chat-markdown__link {
+  text-decoration: underline;
+  text-decoration-color: rgba(73, 83, 248, 0.45);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.tc-ai-chat-markdown__link:hover {
+  text-decoration-color: rgba(73, 83, 248, 0.75);
+}
+.tc-ai-chat-markdown__code--inline {
+  padding: 0.12rem 0.36rem;
+}
+.tc-ai-chat-markdown__pre {
+  padding: 0.8rem 0.9rem;
+  word-break: break-word;
+}
+.tc-ai-chat-markdown__pre .tc-ai-chat-markdown__code--block {
+  display: block;
+  white-space: inherit;
+  word-break: inherit;
+}
+.tc-ai-chat-markdown__divider {
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  margin: 0.9rem 0;
+}
+.tc-ai-chat-markdown__table {
+  display: table;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.tc-ai-chat-markdown__table-row {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.tc-ai-chat-markdown__table-cell {
+  padding: 0.5rem 0.65rem;
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: top;
+}
+.tc-ai-chat-markdown__table-cell:last-child {
+  border-right: none;
+}
+:root .tc-ai-chat-markdown__pre {
+  background: var(--card);
+}
+:root .tc-ai-chat-markdown__table-cell--head {
+  background: var(--card);
+}
+.tc-ai-chat__title-logo {
+  flex: 0 0 22px;
+}
+.tc-ai-chat__title {
+  letter-spacing: 0.01em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-ai-chat {
+    transition: none;
+  }
+  /* 减少动态效果时只保留当前状态颜色的实线，隐藏装饰流光。 */
+  .tc-canvas .canvas-edge-flow {
+    display: none;
+  }
+  .tc-canvas .react-flow__edge .canvas-edge-flow path {
+    animation: none !important;
+  }
+}
+.tc-canvas__flow {
+  transition: background 140ms ease;
+}
+
+/* 参考站画布的两层白色柔光仅叠在基础网格底面，保留网格 SVG 与鼠标聚光层。 */
+.tc-canvas__background.react-flow__background:not(.tc-canvas__background--spotlight) {
+  background-image: radial-gradient(circle at 60% 25%, rgba(255, 255, 255, 0.6) 0, transparent 50%),
+    radial-gradient(circle at 90% 75%, rgba(255, 255, 255, 0.4) 0, transparent 45%);
+}
+.tc-canvas {
+  --tc-spotlight-grid-color: rgba(15, 23, 42, 0.58);
+  --tc-spotlight-opacity: 0;
+  --tc-spotlight-radius: 168px;
+  --tc-spotlight-x: 50%;
+  --tc-spotlight-y: 50%;
+}
+.tc-canvas__background.react-flow__background {
+  transition: opacity 160ms ease;
+}
+/* 移动画布时暂时关闭浮层的高开销效果，手势结束后恢复。 */
+:root[data-canvas-viewport-moving="true"] .glass,
+:root[data-canvas-viewport-moving="true"] .tc-ai-chat__card,
+:root[data-canvas-viewport-moving="true"] .react-flow__controls {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+:root[data-canvas-viewport-moving="true"] .tc-canvas__background--spotlight.react-flow__background {
+  opacity: 0 !important;
+}
+/* 平移缩放影响整个视口，大选区拖动只暂停其中一部分节点效果。 */
+.pause-node-effects() {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+:root[data-canvas-viewport-moving="true"] .react-flow__viewport {
+  .tc-task-node,
+  .task-node-image__frame,
+  .task-node-image__collapsed-blur-underlay,
+  .task-node-image__variants-toggle,
+  .task-node-image__overlay,
+  .task-node-image__badge,
+  .task-node-image__variant,
+  .tc-task-node__gen-overlay,
+  .tc-task-node__toolbar-frame--media,
+  .tc-task-node__upstream-reference-card,
+  .tc-task-node__upstream-reference-remove {
+    .pause-node-effects();
+  }
+}
+.tc-canvas[data-heavy-selection="true"] .react-flow__edge-path {
+  transition: none !important;
+}
+.tc-canvas[data-heavy-selection-dragging="true"] .react-flow__viewport {
+  .tc-task-node,
+  .task-node-image__frame,
+  .task-node-image__collapsed-blur-underlay,
+  .tc-task-node__gen-overlay {
+    .pause-node-effects();
+  }
+}
+:root[data-canvas-viewport-moving="true"] .react-flow__viewport .task-node-image__glass-sheen,
+.tc-canvas[data-heavy-selection-dragging="true"] .react-flow__viewport .task-node-image__glass-sheen {
+  opacity: 0 !important;
+  animation: none !important;
+}
+.tc-canvas__background--spotlight.react-flow__background {
+  opacity: var(--tc-spotlight-opacity);
+  mask-image: radial-gradient(circle var(--tc-spotlight-radius) at var(--tc-spotlight-x) var(--tc-spotlight-y), #000000 0%, rgba(0, 0, 0, 0.96) 22%, rgba(0, 0, 0, 0.72) 54%, rgba(0, 0, 0, 0.18) 78%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--tc-spotlight-radius) at var(--tc-spotlight-x) var(--tc-spotlight-y), #000000 0%, rgba(0, 0, 0, 0.96) 22%, rgba(0, 0, 0, 0.72) 54%, rgba(0, 0, 0, 0.18) 78%, transparent 100%);
+}
+/* 画布读取失败时，重试和返回是错误页内相邻的两个按钮。局部配色不影响单按钮错误页。 */
+main[role="alert"] > [data-slot="button"].bg-primary:has(+ [data-slot="button"]) {
+  --primary: var(--color-violet-600);
+  --ring: var(--color-violet-600);
+
+  & + [data-slot="button"] {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    --muted: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+  }
+}
+.app-shell-header {
+  inset-inline: 0;
+}
+.app-shell-main,
+.app-shell-main-box {
+  position: relative;
+}
+.app-shell-main-box {
+  /* 画布铺满视口，聊天抽屉覆盖其上，透明导航下方保留真实画布。 */
+  background: transparent;
+}
+.app-floating-nav {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+.tc-canvas:focus,
+.tc-canvas:focus-visible,
+.tc-canvas__flow:focus,
+.tc-canvas__flow:focus-visible,
+.tc-canvas__flow .react-flow__pane:focus,
+.tc-canvas__flow .react-flow__pane:focus-visible {
+  outline: none !important;
+}
+/* 连线兼容高亮仅用于普通端口；两侧加号始终由节点悬停／选中控制，避免起线时全画布显示。 */
+[data-connecting-active="true"] .react-flow__handle:not(.tc-handle--plus) {
+  opacity: 0.2;
+  box-shadow: none;
+  filter: saturate(0);
+}
+[data-connecting-active="true"] .tc-handle[data-handle-type="any"]:not(.tc-handle--plus) {
+  opacity: 1;
+  filter: none;
+}
+/* 同类型和通用端口共用高亮规则，保留每种连线独立的描边和光晕透明度。 */
+.highlight-compatible-handle(@kind, @ring, @glow) {
+  [data-connecting-active="true"][data-connecting="@{kind}"] {
+    .react-flow__handle[data-handle-type="@{kind}"]:not(.tc-handle--plus),
+    .react-flow__handle[data-handle-type="any"]:not(.tc-handle--plus) {
+      opacity: 1;
+      filter: none;
+      box-shadow: 0 0 0 2px @ring, 0 0 22px @glow;
+    }
+  }
+}
+.highlight-compatible-handle(image, rgba(73, 83, 248, 0.75), rgba(73, 83, 248, 0.35));
+.highlight-compatible-handle(audio, rgba(52, 211, 153, 0.8), rgba(52, 211, 153, 0.35));
+.highlight-compatible-handle(subtitle, rgba(250, 204, 21, 0.85), rgba(250, 204, 21, 0.35));
+.highlight-compatible-handle(video, rgba(192, 132, 252, 0.8), rgba(192, 132, 252, 0.4));
+/* Magnetic snap: emphasize the nearest compatible target handle */
+.tc-handle--snap {
+  opacity: 1;
+  filter: none;
+  outline: 3px solid var(--tc-snap-outline);
+  outline-offset: 3px;
+  box-shadow: var(--tc-snap-shadow);
+}
+.tc-connection-line__path {
+  stroke-linecap: round;
+}
+.video-content-placeholder {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  /* 空视频透出节点外壳的统一背景，不再用白底覆盖。 */
+  background: transparent;
+}
+.tc-task-node__text-preview {
+  outline: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Task node: control chips should stay single-line; model chip truncates with ellipsis. */
+.tc-task-node__toolbar-controls,
+.tc-task-node__toolbar-body,
+.tc-task-node__toolbar-footer {
+  min-width: 0;
+}
+.tc-task-node__toolbar-controls--footer { border-top: 0; }
+.tc-task-node__toolbar {
+  pointer-events: none;
+}
+.tc-task-node__toolbar-frame--media .control-chips {
+  width: 100%;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.tc-task-node__toolbar-frame--media .control-chips-run {
+  margin-left: auto;
+}
+/* 节点提示词与聊天正文共用行内引用标签，展开时由操作区覆盖编辑区高度。 */
+.chat-reference-editor.node-prompt-reference-editor {
+  min-height: 84px;
+  max-height: 192px;
+  padding: 0;
+}
+.task-node-prompt__root--media-focus .task-node-prompt__input-wrap {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+[data-connecting-active="true"] .react-flow__edge-path {
+  opacity: 0.6;
+}
+.react-flow__edge-path {
+  stroke-width: 2px;
+  transition: opacity 120ms ease,
+    filter 200ms ease;
+}
+/* 仅覆盖已有曲线／折线底线的内联颜色；不修改临时拖线、命中路径、线宽或流光叠层。 */
+.tc-canvas .react-flow__edge :is(.typed-edge-path, .orth-typed-edge-path) {
+  stroke: rgba(123, 91, 255, 0.5) !important;
+}
+/* 边本身选中、单选节点的关联边和多选内部连线均加深底色。 */
+.tc-canvas .react-flow__edge:is(.selected, .animated) :is(.typed-edge-path, .orth-typed-edge-path) {
+  stroke: rgba(123, 91, 255, 0.72) !important;
+}
+/* animated 仅作为自定义流光开关；覆盖库的非分层默认样式，让底线始终保持实线静止。 */
+.tc-canvas .react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: none !important;
+  animation: none !important;
+}
+/* 宽描边外再加紫色柔光；滤镜仅作用于流光，完整底线不发光。 */
+.tc-canvas .canvas-edge-flow {
+  filter: drop-shadow(0 0 5px rgba(139, 92, 246, 0.25));
+}
+/* 轻微混合相邻色阶边界，避免紫色亮芯发虚；淡紫底芯保持清晰。 */
+.tc-canvas .canvas-edge-flow__gradient {
+  filter: blur(0.25px);
+}
+/* 每 1.6 秒移动一个流光间距，归一化路径走完全程需 4.8 秒，让多条关联线的节奏更舒缓。 */
+.tc-canvas .canvas-edge-flow path {
+  animation: canvasEdgeFlow 1.6s linear infinite !important;
+}
+@keyframes canvasEdgeFlow {
+  /* 相位和周期统一用长度单位，避免数字与 calc 混用使动画离散跳整周期、视觉上停在原地。 */
+  from { stroke-dashoffset: var(--edge-flow-phase, 0px); }
+  to { stroke-dashoffset: calc(var(--edge-flow-phase, 0px) - 32px); }
+}
+.react-flow__connection-path {
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+.react-flow__edge:hover .react-flow__edge-path {
+  filter: none;
+  opacity: 1;
+}
+/* 扩大句柄热区，保证左右连接更容易被点击 */
+.react-flow__handle {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 160ms ease, background-color 140ms ease;
+}
+.react-flow__handle::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.react-flow__handle-left::after,
+.react-flow__handle-right::after {
+  top: calc(-1 * var(--handle-hit-vertical));
+  bottom: calc(-1 * var(--handle-hit-vertical));
+}
+.react-flow__handle-left::after {
+  left: calc(-1 * var(--handle-hit-outside));
+  right: calc(-1 * var(--handle-hit-inside));
+}
+.react-flow__handle-right::after {
+  left: calc(-1 * var(--handle-hit-inside));
+  right: calc(-1 * var(--handle-hit-outside));
+}
+.react-flow__handle-top::after,
+.react-flow__handle-bottom::after {
+  left: calc(-1 * var(--handle-hit-vertical));
+  right: calc(-1 * var(--handle-hit-vertical));
+}
+.react-flow__handle-top::after {
+  top: calc(-1 * var(--handle-hit-outside));
+  bottom: calc(-1 * var(--handle-hit-inside));
+}
+.react-flow__handle-bottom::after {
+  top: calc(-1 * var(--handle-hit-inside));
+  bottom: calc(-1 * var(--handle-hit-outside));
+}
+.tc-handle-layer .tc-handle {
+  position: absolute;
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--handle-border);
+  background: var(--handle-surface);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
+  color: var(--handle-color-any);
+  transition: box-shadow 160ms ease, border-color 160ms ease, opacity 160ms ease, filter 160ms ease;
+}
+/* 左右加号沿用 React Flow 的居中定位，跟随卡片叠放，悬停只改变显隐。 */
+.tc-handle--plus {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+.react-flow__node:is(:hover, .selected) .tc-handle--plus {
+  opacity: 1;
+}
+/* 多选时立即隐藏选中节点的加号，覆盖端口内联命中样式以免误起线，保留布局供已有连线测量。 */
+.tc-canvas[data-heavy-selection="true"] .react-flow__node.selected .tc-handle--plus {
+  opacity: 0;
+  pointer-events: none !important;
+  transition: none;
+}
+.tc-handle--plus::before,
+.tc-handle--plus::after,
+.tc-handle--wide::before {
+  display: none;
+}
+.tc-handle-layer .tc-handle::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.9;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.tc-handle-layer .tc-handle[data-handle-type="image"] {
+  color: var(--handle-color-image);
+}
+.tc-handle-layer .tc-handle[data-handle-type="audio"] {
+  color: var(--handle-color-audio);
+}
+.tc-handle-layer .tc-handle[data-handle-type="subtitle"] {
+  color: var(--handle-color-subtitle);
+}
+.tc-handle-layer .tc-handle[data-handle-type="video"] {
+  color: var(--handle-color-video);
+}
+.tc-handle-layer .tc-handle[data-handle-position="top"],
+.tc-handle-layer .tc-handle[data-handle-position="bottom"] {
+  transform: translate(-50%, 0);
+}
+.tc-handle-layer .tc-handle[data-handle-position="bottom"]::before,
+.tc-handle-layer .tc-handle[data-handle-position="top"]::before {
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+.tc-handle-layer .tc-handle.react-flow__handle-top:hover,
+.tc-handle-layer .tc-handle.react-flow__handle-bottom:hover,
+[data-connecting-active="true"] .tc-handle-layer .tc-handle.react-flow__handle-top,
+[data-connecting-active="true"] .tc-handle-layer .tc-handle.react-flow__handle-bottom {
+  transform: translate(-50%, 0) !important;
+}
+/* AI Chat dialog (Tanva-style, UI only) */
+.tc-ai-chat {
+  transition: left 220ms ease,
+    right 220ms ease,
+    top 220ms ease,
+    bottom 220ms ease,
+    width 220ms ease,
+    height 220ms ease,
+    transform 220ms ease;
+}
+.tc-ai-chat--compact {
+  left: 12px;
+  top: auto;
+  right: auto;
+  bottom: 12px;
+  transform: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+.tc-ai-chat--expanded {
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: 0;
+  transform: none;
+  width: var(--tc-ai-chat-panel-width, 720px);
+  max-width: calc(100vw - 32px);
+  height: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+.tc-ai-chat--dock-left.tc-ai-chat--compact,
+.tc-ai-chat--dock-left.tc-ai-chat--expanded {
+  left: 12px;
+  right: auto;
+  transform: none;
+}
+.tc-ai-chat--dock-left.tc-ai-chat--expanded {
+  left: 0;
+  width: var(--tc-ai-chat-panel-width, 720px);
+  max-width: calc(100vw - 32px);
+}
+.tc-ai-chat[data-resizing="true"],
+.tc-ai-chat[data-resizing="true"] .tc-ai-chat__card {
+  transition: none;
+}
+body.tc-ai-chat-resizing,
+body.tc-ai-chat-resizing * {
+  cursor: ew-resize;
+  user-select: none;
+}
+.tc-ai-chat__title-button {
+  appearance: none;
+}
+.tc-ai-chat__title-group {
+  padding: 6px 8px;
+  transition: background 160ms ease,
+    transform 160ms ease;
+}
+.tc-ai-chat__title-button:hover .tc-ai-chat__title-group {
+  background: var(--card);
+}
+.tc-ai-chat__resize-handle {
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tc-ai-chat__resize-handle::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--border);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.tc-ai-chat__resize-handle:hover::after,
+.tc-ai-chat[data-resizing="true"] .tc-ai-chat__resize-handle::after {
+  opacity: 1;
+}
+.tc-ai-chat__card:hover .tc-ai-chat__handle,
+.tc-ai-chat:focus-within .tc-ai-chat__handle,
+.tc-ai-chat__handle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.tc-ai-chat__handle-pill {
+  backdrop-filter: blur(4px) saturate(1.05);
+  -webkit-backdrop-filter: blur(4px) saturate(1.05);
+}
+.tc-ai-chat__bubble-status {
+  animation: tcAiChatBubbleStatusPulse 1.6s ease-in-out infinite;
+}
+.tc-ai-chat-bubble__skill-mention {
+  /* 尺寸与间距由共用 Skill 标签提供，消息侧只保留可复制文字。 */
+  user-select: text;
+}
+body[data-webcut-modal-open="true"] .tc-ai-chat {
+  display: none;
+}
+}

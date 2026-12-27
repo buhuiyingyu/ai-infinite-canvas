@@ -1,0 +1,175 @@
+// 首页与 AI 对话工具栏、各入口模型菜单及生成设置弹层的共用外观；保留溢出收起与原有交互。
+@layer components {
+  .chat-composer-toolbar [data-toolbar-compact] {
+    width: 32px !important;
+    height: 32px !important;
+    padding-inline: 0 !important;
+    gap: 0 !important;
+
+    > span,
+    > svg ~ svg {
+      display: none !important;
+    }
+  }
+}
+
+// Portal 通过专用类共用外框投影；节点生成模式／参数只同步外壳，不匹配下方模型选项样式。
+.chat-composer-toolbar-popup,
+.canvas-controls-popup {
+  border: 0;
+  box-shadow: 0 -10px 32px rgba(20, 24, 40, 0.12), 0 2px 8px rgba(20, 24, 40, 0.06);
+}
+
+// 仅生成参数弹窗使用原型配色。比例线框和自适应图标继承文字色，选中后不再叠加悬停色。
+.generation-parameter-choices button {
+  color: #4a5160;
+  background-color: #fff;
+  border-color: #e4e8ee;
+
+  &:enabled:not([data-pressed]):hover {
+    color: #1a1d23;
+    border-color: rgba(128, 90, 253, 0.42);
+  }
+
+  &[data-pressed] {
+    color: #6b45e0;
+    background-color: rgba(128, 90, 253, 0.12);
+    border-color: rgba(128, 90, 253, 0.55);
+    box-shadow: none;
+  }
+}
+
+// 节点模式菜单仅未选中可用项悬停变浅灰；选中项固定浅紫，禁用项不响应高亮。
+.canvas-capability-popup [data-slot='dropdown-menu-radio-item'] {
+  color: #4a5160;
+  > span, > svg { color: inherit; }
+  &:not([data-checked], [data-disabled], [aria-disabled='true']):is(:hover, :focus, [data-highlighted]) {
+    background: #f7f9fc;
+    color: #4a5160;
+  }
+  &[data-checked] {
+    background: #efe9ff;
+    color: #7b5bff;
+    font-weight: 600;
+    // 选中图标的路径也须继承紫色，避免基础菜单聚焦规则单独把内部线条变黑。
+    > svg, > svg * { color: #7b5bff; }
+  }
+  // 禁用优先于选中和基础组件聚焦样式，避免残留高亮；保留原有事件与禁用语义。
+  &:is([data-disabled], [aria-disabled='true']) {
+    background: transparent;
+    color: #b8becc;
+    font-weight: 400;
+    opacity: 1;
+    // 基础菜单的 focus:** 会直接给 SVG 内部路径设色，须同时锁定图标后代的 currentColor。
+    > span, > svg, > svg * { color: #b8becc; }
+  }
+}
+
+// 三处入口的模型图标均无独立底色，收起时保留图片原色。
+.model-trigger__icon {
+  background: transparent;
+}
+
+// 节点菜单和参数弹层都提供 aria-expanded，关闭后即使按钮仍有焦点也恢复原色。
+.canvas-node-model-controls > button[aria-expanded='true'] {
+  color: #7b5bff;
+  svg { color: inherit; }
+}
+
+// 外链图片不能继承文字色，节点展开入口与列表选中行的图标共用 #7B5BFF 滤镜。
+.canvas-node-model-controls > button[aria-expanded='true'] > img.model-trigger__icon,
+.chat-composer-toolbar-popup .model-option[data-checked] .model-option__icon > img {
+  filter: brightness(0) invert(35.4%) sepia(100%) hue-rotate(211.2deg) saturate(524%);
+}
+
+// 仅控制模型行，避免影响共用弹层外框的参数面板和模式菜单。
+.chat-composer-toolbar-popup .model-option {
+  font-family: system-ui, sans-serif;
+
+  .model-option__icon {
+    background: #f2f3f5;
+    color: #4a5160;
+    // 图片失败时让通用图标及其路径一起继承选中颜色，避免菜单聚焦样式覆盖。
+    svg, svg * { color: inherit; }
+  }
+  .model-option__name { color: #1a1d23; }
+  .model-option__description { opacity: 0; }
+
+  // 外链图片无法继承文字色，按透明轮廓着色为 #4A5160，与缺图时的方块图标一致。
+  &:not([data-checked]) .model-option__icon > img {
+    filter: brightness(0) invert(26%) sepia(100%) hue-rotate(182.8deg) saturate(81.65%);
+  }
+
+  // 描述预留 16px，收起时标题下移半行居中，保持滚动位置和鼠标命中区域不变。
+  &:has(.model-option__description:not(:empty)):not([data-checked], :hover, :focus-visible, [data-highlighted]) {
+    .model-option__line, .model-option__description { transform: translateY(8px); }
+  }
+  &:is([data-checked], :hover, :focus-visible, [data-highlighted]) {
+    .model-option__description { opacity: 1; }
+  }
+  &:not([data-checked], [data-disabled], [aria-disabled='true']):is(:hover, :focus-visible, [data-highlighted]) {
+    background: #f7f9fc;
+    // 高亮时底框也随行底色加深，保持图标区域可辨。
+    .model-option__icon { background: #ebedf2; }
+  }
+  &[data-checked] {
+    background: rgba(128, 90, 253, 0.1);
+    .model-option__icon {
+      background: #fff;
+      color: #7b5bff;
+    }
+    .model-option__name { color: #6b45e0; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &, .model-option__icon { transition: background-color 180ms; }
+    .model-option__line, .model-option__description { transition: transform 200ms, opacity 200ms; }
+  }
+}
+
+// 两个输入入口共用按钮外观，浮层与节点工具栏不匹配此作用域。
+.chat-composer-toolbar {
+  // 首页与 AI 对话共用附件和发送尺寸。
+  .tc-ai-chat__attach { width: 32px; height: 32px; color: #4a5160; }
+  .tc-ai-chat__send { width: 34px; height: 34px; }
+  // 工具栏图标入口使用圆形悬停底色，禁用时不响应；保留各自原有焦点与展开状态。
+  :is(.tc-ai-chat__attach, [aria-label='Entity'], [aria-label='Skill']) {
+    border-radius: 50%;
+    background: transparent;
+    &:enabled:hover { background: #e9edf3; color: #4a5160; }
+  }
+  // 模式、模型、参数共用白底胶囊和悬停配色；仅覆盖工具栏入口，不影响弹层选项。
+  :is(.tc-ai-chat__mode, [data-composer-options] > button) {
+    border-radius: 999px;
+    background: #fff;
+    &:enabled:hover { background: #eef0f4; }
+  }
+  // 只设置文字，避开与模式名同类的箭头，以及通过 currentColor 着色的参数音频图标。
+  span.tc-ai-chat__mode-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1a1d23;
+  }
+  [data-toolbar-collapse='model'] .truncate {
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a4560;
+  }
+  [data-toolbar-collapse='parameters'] span:not(:has(svg)) {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f2230;
+  }
+  // 发送只在可用时轻微上移，不改变原有渐变色、加载图标或点击行为。
+  .tc-ai-chat__send {
+    transition: transform 100ms;
+    &:enabled:hover { transform: translateY(-1px); filter: none; }
+  }
+}
+
+// 聚焦背景仅跟随可编辑的输入框，工具栏加载和停止条件不受影响。
+:is(.home-chat-composer__frame, .tc-ai-chat__composer-shell):not([data-input-disabled]):focus-within .chat-composer-toolbar :is(.tc-ai-chat__mode, [data-composer-options] > button) {
+  background: #f3f4f7;
+  &:enabled:hover { background: #ebedf2; }
+}

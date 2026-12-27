@@ -1,0 +1,38 @@
+# Dependencies and package-manager caches
+node_modules/
+.pnpm-store/
+.npm-cache/
+
+# Vite / TypeScript build output
+dist/
+dist-local/
+*.tsbuildinfo
+
+# 测试文件统一使用以下命名，包括从 .spec 重命名的本地测试
+*.test.ts
+*.test.tsx
+
+# 测试与浏览器自动化产物
+coverage/
+playwright-report/
+test-results/
+blob-report/
+artifacts/
+.playwright-mcp/
+.playwright-cli/
+
+# Local environment files (keep the documented template)
+.env
+.env.*
+!.env.example
+
+# Logs, temporary files, and local backups
+*.log
+tmp/
+temp/
+output/
+.local-backups/
+
+# OS metadata
+.DS_Store
+Thumbs.db

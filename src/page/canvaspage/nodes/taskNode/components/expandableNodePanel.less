@@ -1,0 +1,13 @@
+/* 节点展开入口占用参考行右侧，长正文保留内部滚动并隐藏滚动条。 */
+.tc-task-node__toolbar-frame--media {
+  .tc-task-node__upstream-reference-strip > div:first-child { padding-right: 36px; }
+  .node-prompt-reference-editor {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  &[data-prompt-expanded] .chat-reference-editor.node-prompt-reference-editor {
+    height: var(--node-prompt-expanded-height);
+    min-height: var(--node-prompt-expanded-height);
+    max-height: var(--node-prompt-expanded-height);
+  }
+}

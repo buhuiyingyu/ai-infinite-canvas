@@ -1,0 +1,17 @@
+<!-- 静态音波图标：以圆头竖线呈现音波轮廓，供页面作为图片引用。 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100" viewBox="0 0 240 100" fill="none">
+  <title>音波</title>
+  <g stroke="#6366F1" stroke-width="8" stroke-linecap="round">
+    <path d="M20 44v12"/>
+    <path d="M40 34v32"/>
+    <path d="M60 22v56"/>
+    <path d="M80 36v28"/>
+    <path d="M100 14v72"/>
+    <path d="M120 8v84"/>
+    <path d="M140 26v48"/>
+    <path d="M160 18v64"/>
+    <path d="M180 32v36"/>
+    <path d="M200 40v20"/>
+    <path d="M220 46v8"/>
+  </g>
+</svg>

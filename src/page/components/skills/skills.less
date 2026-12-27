@@ -1,0 +1,140 @@
+// 首页与库页共用封面动效、斜杠菜单高亮及缩略图、三栏 Skill 浮层适配，面板滚动条统一透明。
+// 仅将搜索框原生清空图标映射为关闭按钮的 #606879，保留原图形、点击范围与清空行为。
+.skill-picker-panel input[type='search']::-webkit-search-cancel-button {
+  filter: brightness(0) invert(33.4033%) sepia(100%) saturate(72%) hue-rotate(182.75deg);
+}
+
+// 仅覆盖斜杠菜单按钮的通用高亮，悬停、按下及键盘选中使用同一紫色；描述和禁用项保持原样。
+.skill-slash-menu .skill-slash-row:not(:disabled) {
+  &:hover,
+  &:active,
+  &[aria-selected='true'] {
+    background-color: #efe9ff;
+    strong { color: #7b5bff; }
+  }
+}
+
+@layer components {
+  // 首页与库页只移动封面及其操作按钮，信息区和网格占位保持不动。
+  .skill-readonly-card .skill-card-media {
+    transition: box-shadow 200ms ease, translate 200ms ease;
+  }
+  .skill-readonly-card .skill-cover img {
+    transition: transform 200ms ease;
+  }
+  .skill-readonly-card:focus-within .skill-card-media {
+    translate: 0 -2px;
+    box-shadow: 0 10px 24px -6px rgb(0 0 0 / 20%);
+  }
+  .skill-readonly-card:focus-within .skill-cover img {
+    transform: scale(1.04);
+  }
+
+  // 两处封面按钮在触屏上常显；桌面悬停或键盘聚焦卡片时显示，避免隐藏的按钮无法使用。
+  @media (hover: hover) and (pointer: fine) {
+    .skill-readonly-card:hover .skill-card-media {
+      translate: 0 -2px;
+      box-shadow: 0 10px 24px -6px rgb(0 0 0 / 20%);
+    }
+    .skill-readonly-card:hover .skill-cover img {
+      transform: scale(1.04);
+    }
+    .skill-readonly-card .skill-card-use {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+    .skill-readonly-card:hover .skill-card-use,
+    .skill-readonly-card:focus-within .skill-card-use {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-readonly-card:hover .skill-card-media,
+    .skill-readonly-card:focus-within .skill-card-media {
+      translate: none;
+    }
+    .skill-readonly-card .skill-card-use,
+    .skill-readonly-card .skill-card-media,
+    .skill-readonly-card .skill-cover img { transition: none; }
+    .skill-readonly-card:hover .skill-cover img,
+    .skill-readonly-card:focus-within .skill-cover img { transform: none; }
+  }
+
+  // 斜杠菜单的缩略图较小，只显示图标，名称在选项正文中完整提供。
+  .skill-slash-row .skill-cover-placeholder {
+    padding: 4px;
+    > span {
+      display: none;
+    }
+    > svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  // 只将 Skill 面板内的滚动条设为透明，保留原生滚动与占位，兼容白色列表和浅灰预览底色。
+  :root .skill-picker-panel * {
+    scrollbar-color: transparent transparent;
+    &::-webkit-scrollbar,
+    &::-webkit-scrollbar-thumb,
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner,
+    &::-webkit-scrollbar-button {
+      background: transparent;
+      border-color: transparent;
+    }
+    &::-webkit-scrollbar-button { display: none; }
+  }
+
+  // 接近条目边缘时吸附，减少滚动停止后标题被截断；透明滚动条仍保留稳定占位。
+  :root .skill-picker-list {
+    scrollbar-gutter: stable;
+    scroll-snap-type: y proximity;
+    scroll-padding-block: 4px;
+    .skill-picker-item {
+      scroll-snap-align: start;
+    }
+  }
+
+  // 分类栏保留原生横向滚动，仅隐藏轨道，避免滚动条挤占分段按钮下方空间。
+  .skill-categories-panel {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  // Base UI Positioner 仍按桌面内容宽度定位；显式约束 Popup，避免窄屏浮层越界。
+  .skill-picker-popover {
+    width: min(720px, calc(100vw - 24px)) !important;
+    height: 400px;
+    max-height: var(--available-height);
+  }
+
+  // 窄屏为分类、列表和预览分配纵向空间；矮窗口收缩封面，给简介和底部使用按钮留出位置。
+  @media (max-width: 680px) {
+    .skill-picker-popover { height: 640px; }
+  }
+  @media (max-height: 520px) {
+    .skill-picker-cover { max-height: 88px; }
+  }
+  // 纵向空间不足时优先保留名称和确认操作；覆盖封面自带的 grid 工具类，避免其继续占位。
+  @media (max-width: 680px) and (max-height: 600px) {
+    .skill-picker-cover { display: none !important; }
+  }
+
+  // 浮层与顶栏共享安全高度，避免底部确认按钮越过可视窗口。
+  .skill-picker-popover.canvas-top-panel-safe-height {
+    max-height: calc(100dvh - 88px);
+  }
+
+  @media (max-width: 600px) {
+    .skill-picker-popover.canvas-top-panel-safe-height {
+      max-height: calc(100dvh - 136px);
+    }
+  }
+
+}

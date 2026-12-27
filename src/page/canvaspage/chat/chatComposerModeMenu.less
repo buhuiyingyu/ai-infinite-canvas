@@ -1,0 +1,63 @@
+// 首页与 AI 对话共用的模式菜单外观，仅作用于该 Portal，不影响模型或参数菜单。
+.chat-composer-mode-menu {
+  width: max-content;
+  min-width: 260px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 -10px 32px rgba(20, 24, 40, 0.12), 0 2px 8px rgba(20, 24, 40, 0.06);
+
+  [data-slot='dropdown-menu-radio-group'] { display: flex; flex-direction: column; gap: 4px; }
+
+  .chat-composer-mode-menu__item {
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    color: #1a1d23;
+    background: transparent;
+
+    // 键盘高亮与鼠标悬停同色；禁用项沿用公共组件语义和透明度。
+    &:not([data-disabled]):is(:hover, :focus, [data-highlighted]) {
+      background: #f7f9fc;
+    }
+
+    &[data-checked],
+    &[data-checked]:not([data-disabled]):is(:hover, :focus, [data-highlighted]) {
+      background: #f5f2ff;
+
+      .chat-composer-mode-menu__icon { background: #efe9ff; color: #6b45e0; }
+    }
+
+    // 分隔线仅区分媒体模式与 Agent，不增加菜单项或改变键盘选择顺序。
+    &[data-mode='agent'] {
+      margin-top: 5px;
+      &::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: 6px;
+        right: 6px;
+        height: 1px;
+        background: #e4e8ee;
+      }
+    }
+  }
+
+  .chat-composer-mode-menu__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: #4a5160;
+    background: #e9edf3;
+  }
+
+  .chat-composer-mode-menu__text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+  .chat-composer-mode-menu__title { font-size: 13px; line-height: 18px; font-weight: 700; color: #1a1d23; }
+  // 说明完整保持一行，弹层按最长文案自然撑宽；不截断文案，也不随选中项改变内边距。
+  .chat-composer-mode-menu__description { font-size: 11px; line-height: 16px; font-weight: 400; color: #9aa3b2; white-space: nowrap; }
+  // 隐藏勾选装饰，选中语义仍由 RadioItem 提供，右侧沿用各选项统一的 10px 留白。
+  [data-slot='dropdown-menu-radio-item-indicator'] { visibility: hidden; }
+}

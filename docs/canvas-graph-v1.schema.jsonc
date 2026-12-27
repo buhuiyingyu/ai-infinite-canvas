@@ -1,0 +1,73 @@
+// 画布持久化图示例（JSONC）；节点字段以 /canvas/config/node-templates 的共享骨架为准。
+// /asset/v1/nodes/convert 的 data.nodes 与 isCanva:true 上传的 resultData.nodes 是独立来源；此例展示当前 Web 保存的整图结构。
+// 图中的 image-001 连向 entity-node-001；两端记录对方的画布节点 ID。句柄、边 ID 和工具栏只在浏览器使用。
+{
+  "format": "canvas-graph",
+  "graphId": "graph-001",
+  "revision": 0,
+  "name": "示例画布",
+  "maxGroupDepth": 1,
+  "viewport": { "x": 0, "y": 0, "zoom": 1 },
+  "creationOptions": [],
+  "canvasActions": [],
+  "nodes": [
+    {
+      "id": "image-001",
+      "nodeType": "task",
+      "kind": "image",
+      "source": "upload",
+      "name": "cat.png",
+      "groupId": null,
+      "position": { "x": 40, "y": 100 },
+      "size": { "width": 320, "height": 208 },
+      "version": 0,
+      "isAssetRegistered": false,
+      "status": {},
+      "connections": { "incoming": [], "outgoing": [{ "id": "entity-node-001", "role": "", "order": null }] },
+      "inputs": {},
+      "content": {
+        "selectedResultId": "result-001",
+        "results": [
+          {
+            "id": "result-001",
+            "mediaType": "image",
+            "assetId": "asset-001",
+            "name": "cat.png",
+            "isAssetRegistered": false,
+            "fileFormat": "png",
+            "url": "gs://bucket/cat.png",
+            "httpUrl": "https://example.test/cat.png",
+            "thumbnailUrl": "https://example.test/cat-thumb.png",
+            "width": 1024,
+            "height": 1024
+          }
+        ]
+      }
+    },
+    {
+      "id": "entity-node-001",
+      "version": 0,
+      "nodeType": "task",
+      "kind": "entity",
+      "source": "entity",
+      "name": "小猫",
+      "groupId": null,
+      "position": { "x": 480, "y": 100 },
+      "size": { "width": 320, "height": 208 },
+      "status": { "state": "idle", "jobId": null, "error": null },
+      "connections": { "incoming": [{ "id": "image-001", "role": "", "order": null }], "outgoing": [] },
+      "inputs": {},
+      "content": {
+        "selectedResultId": "",
+        "results": [],
+        "entityObjects": {
+          "entity_id": "subject-001",
+          "entity_type": "character",
+          "name": "小猫",
+          "main_view": { "asset_id": "view-001", "view_role": "main" },
+          "multi_views": []
+        }
+      }
+    }
+  ]
+}

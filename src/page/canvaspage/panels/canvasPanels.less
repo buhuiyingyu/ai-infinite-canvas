@@ -1,0 +1,50 @@
+/* 仅保留复杂状态、编辑器内容和画布几何；普通外观使用组件与 Tailwind。 */
+@layer components {
+/* 档案浮层固定在右上角，与顶部 Entity 同宽；所有断点均保留 500px 上限。 */
+.canvas-side-assets {
+  --canvas-panel-top: 48px;
+  top: var(--canvas-panel-top) !important;
+  z-index: 30 !important;
+  right: 16px;
+  left: auto !important;
+  width: min(500px, calc(100vw - 24px)) !important;
+}
+.canvas-top-panel-safe-height {
+  max-height: calc(100dvh - 68px);
+}
+/* 320px 视口优先保留两侧入口，项目名仍可通过 title 查看完整文本。 */
+@media (max-width: 360px) {
+  .floating-nav button[aria-label^='重命名项目：'] {
+    max-width: 48px !important;
+    padding-inline: 4px;
+  }
+}
+.canvas-side-assets .asset-center-panel-stack {
+  /* 固定占用可用视口高度，加载、空态和素材数量变化只影响内部滚动区。 */
+  height: calc(100dvh - var(--canvas-panel-top) - 24px);
+}
+.canvas-side-assets .asset-center-panel-header,
+.canvas-side-assets .asset-center-panel-kind-filter {
+  flex-shrink: 0;
+}
+.canvas-side-assets .archive-gallery {
+  min-height: 0;
+}
+.canvas-side-assets .asset-center-panel-grid-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.canvas-side-assets .asset-center-panel-card-item {
+  min-width: 0;
+}
+/* 画布档案媒体区与我的空间统一为宽高比 3:4，随三列卡片宽度缩放。 */
+.canvas-side-assets .asset-center-panel-card-media {
+  aspect-ratio: 3 / 4;
+}
+@media (max-width: 600px) {
+  .canvas-side-assets {
+    right: 12px;
+  }
+}
+}

@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@aideaon/canvas-layout": ["./src/shared/aideaon/canvas-layout/index.ts"],
+      "@aideaon/flow-anchor-bindings": ["./src/shared/aideaon/flow.anchor-bindings.ts"],
+      "@aideaon/flow-production-metadata": ["./src/shared/aideaon/flow.production-metadata.ts"],
+      "@aideaon/image-view-controls": ["./src/shared/aideaon/image-view-controls/index.d.ts"]
+    },
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src", "vite.config.ts"]
+}

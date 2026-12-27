@@ -1,0 +1,129 @@
+/* 仅保留复杂状态、编辑器内容和画布几何；普通外观使用组件与 Tailwind。 */
+@layer components {
+.tc-rich-text-toolbar {
+  border-bottom: 1px solid var(--border);
+}
+.tc-rich-text-toolbar button {
+  color: inherit;
+}
+.tc-rich-text .tiptap {
+  /* EditorContent 传递可用高度，使短正文的空白区域也可编辑；长正文交给预览容器滚动。 */
+  min-height: 100%;
+  outline: none;
+}
+.tc-rich-text .tiptap:focus-visible {
+  box-shadow: none;
+}
+.tc-rich-text .tiptap > :first-child {
+  margin-top: 0;
+}
+.tc-rich-text .tiptap > :last-child {
+  margin-bottom: 0;
+}
+.tc-rich-text p {
+  margin: 0 0 0.65em;
+}
+.tc-rich-text h1,
+.tc-rich-text h2,
+.tc-rich-text h3,
+.tc-rich-text h4,
+.tc-rich-text h5,
+.tc-rich-text h6 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0.8em 0 0.5em;
+}
+.tc-rich-text h1 {
+  font-size: 1.5em;
+}
+.tc-rich-text h2 {
+  font-size: 1.3em;
+}
+.tc-rich-text h3 {
+  font-size: 1.15em;
+}
+.tc-rich-text h4,
+.tc-rich-text h5,
+.tc-rich-text h6 {
+  font-size: 1em;
+}
+.tc-rich-text ul,
+.tc-rich-text ol {
+  padding-left: 1.5em;
+  margin: 0 0 0.65em;
+}
+.tc-rich-text ul {
+  list-style: disc;
+}
+.tc-rich-text ol {
+  list-style: decimal;
+}
+.tc-rich-text blockquote {
+  border-left: 3px solid currentColor;
+  padding-left: 0.8em;
+  margin: 0.65em 0;
+}
+.tc-rich-text pre {
+  padding: 0.65em;
+  overflow: auto;
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+  white-space: pre;
+}
+.tc-rich-text code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+  background: var(--muted);
+  border-radius: var(--radius-lg);
+}
+.tc-rich-text a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.tc-rich-text img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+.tc-rich-text table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.65em 0;
+}
+.tc-rich-text th,
+.tc-rich-text td {
+  border: 1px solid var(--border);
+  padding: 0.4em;
+  min-width: 2em;
+}
+.tc-rich-text th {
+  background: var(--muted);
+  font-weight: 700;
+}
+.tc-rich-text hr {
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
+.tc-rich-text ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0;
+}
+.tc-rich-text li[data-type='taskItem'] {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+}
+.tc-rich-text li[data-type='taskItem'] > div {
+  flex: 1;
+  min-width: 0;
+}
+.tc-rich-text .selectedCell {
+  background: var(--accent);
+}
+.tc-rich-text > :first-child {
+  margin-top: 0;
+}
+.tc-rich-text > :last-child {
+  margin-bottom: 0;
+}
+}

@@ -1,0 +1,24 @@
+---
+description: 聊天事件、运行恢复、取消及画布增量同步约束。
+globs:
+  - "src/api/sse.ts"
+  - "src/api/chat.ts"
+  - "src/api/tasks.ts"
+  - "src/page/canvaspage/chat/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# 聊天与流式通信
+
+- 先追踪 `src/api/chat.ts` 中的流方法与 `src/page/canvaspage/chat/AiChatDialog.tsx` 调用链，再修改公共解析器；代码修改同步更新 `docs/features/chat.md`。
+- SSE 帧解析复用 `createSseEventParser`；事件语义以 Muse v2 的 `museChatProtocol.ts` 及实际处理分支，共用内部 store 通过适配器接收为准。
+- 区分首次聊天请求、按 runId 订阅事件、本地断流和服务端取消；关闭本地连接不能视为后台任务已终止。
+- 恢复链路使用 `sessionId`、真实 `runId` 和结果去重，未刷新断流可带最后完整消息 `afterMessageId`，刷新不带，永不发送 `afterSeq`；不要重新创建已存在的运行或重复应用结果。
+- 会话作用域复用 `chatSessionKey.ts`；切换项目、画布、会话身份后，旧回调不得向新的上下文回写。
+- 终态处理要核对 message、result、error、done（取消 reason=aborted） 及现有调用方行为，确保 loading、工具状态和媒体状态正确收尾。
+- 画布结果经现有同步与合并链路应用，保留节点标识、位置和关联；不得用增量事件盲目替换整张画布。
+- 流组件清理需区分卸载订阅、保留后台运行恢复信息和用户明确取消，不一律删除持久化指针。
+
+入口与数据流见 `.cursor/docs/sse-streaming.md`；画布约束见 `.cursor/rules/canvas-runner.mdc`。
+
+- `src/api/tasks.ts` 只提供公共任务提交与结果查询；前端普通任务订阅已删除，不新增替代流。修改聊天 SSE 时保留其与任务查询、视频定时恢复的职责边界。

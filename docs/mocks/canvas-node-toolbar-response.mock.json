@@ -1,0 +1,12 @@
+{
+  "actionIds": [
+    "add_to_chat",
+    "reverse",
+    "upscale",
+    "layer_split",
+    "regenerate",
+    "preview",
+    "download",
+    "prompt_info"
+  ]
+}

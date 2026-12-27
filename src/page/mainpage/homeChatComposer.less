@@ -1,0 +1,61 @@
+// 首页输入框尺寸、底色、焦点与两个操作图标对齐参考站，保留素材扩展与正文定高滚动。
+.home-chat-composer {
+  &__frame {
+    border: 1px solid #e4e8ee;
+    // 无素材时外框高 181px；使用最小高度，让素材条仍能自然撑开容器。
+    min-height: 181px;
+    border-radius: 18px;
+    background: #f7f9fc;
+    box-shadow: 0 1px 2px #1e283c0a, 0 12px 32px #1e283c0f;
+    transition: border-color 150ms, box-shadow 150ms;
+    // 内部卡片保持透明，由外框统一显示默认底色及浅紫聚焦光晕。
+    overflow: hidden;
+    &:focus-within {
+      border-color: #cfc3ff;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgb(123 91 255 / 8%), 0 10px 30px rgb(30 40 60 / 7%);
+    }
+    // 提交锁定时保留普通边框，即使工具栏仍有焦点也不突出输入区域。
+    &[data-input-disabled] {
+      border-color: #e4e8ee;
+      background: #f7f9fc;
+      box-shadow: 0 1px 2px #1e283c0a, 0 12px 32px #1e283c0f;
+    }
+  }
+  // 素材条左右跟随工具栏的 18px 留白，底部间距仍由正文卡片提供。
+  .tc-ai-chat__refs { padding: 16px 18px 0; }
+  // 正文卡片填满外框剩余高度并将工具栏置底；仅由外框描边，素材增加时仍按内容增高。
+  .tc-ai-chat__composer { flex: 1; justify-content: space-between; border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 14px 18px; }
+  // 参考站在分割线下留 10px、按钮下留 14px；使用实际边框参与布局，避免线紧贴按钮。
+  .chat-composer-toolbar {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid rgb(26 29 35 / 5%);
+  }
+  // 占位文案与正文共用留白容器，避免只移动编辑器后光标与提示错行。
+  .home-chat-reference-field {
+    margin: 10px 0 6px;
+    padding: 0 2px;
+    > [data-reference-placeholder] { top: 0; right: 2px; left: 2px; }
+  }
+  // 有素材时收起正文额外的 10px 顶部留白；提示与光标仍共用同一容器，空白输入框不受影响。
+  .tc-ai-chat__refs + .tc-ai-chat__composer .home-chat-reference-field {
+    margin-top: 0;
+  }
+  // 只限制可滚动正文高度；留白由外层统一提供，保持外框 181px 与光标位置。
+  .chat-reference-editor {
+    min-height: 86px;
+    max-height: 86px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+@container chat-drawer (width < 680px) {
+  .home-chat-composer .tc-ai-chat__mode {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    .tc-ai-chat__mode-label { display: none; }
+  }
+}

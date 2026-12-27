@@ -1,0 +1,3594 @@
+// 画布节点配置快照草稿；handlerFile 字符串仅记录本地处理模块名称。
+{
+    "version": "262fe0c0b097", // 配置版本号：快照内容的 hash，内容变化时随之变化，前端可据此判断配置是否更新；提交任务时作为 config_version 回传
+    "generated_at": "2026-11-02T12:00:00+08:00", // 快照生成时间（ISO 8601，带时区），只用于排查
+    // ───── 节点类型：数组顺序即展示顺序，不可用的不下发 ─────
+    "node_types": [
+        {
+            "id": "text", // 节点类型 id：text / image / video / audio
+            "name": "文本", // 展示名称
+            "description": "生成和编辑文本", // 节点说明
+            "icon": "align-left", // 图标：PRD 中的 Tabler 图标名
+            "default_capability": "text_generate", // 新建节点时的默认能力（模式），引用 capabilities[].id
+            "default_model": { // 节点默认模型：完整模型对象，其 id 一定在 model_list 中；null 表示没有可选模型
+                "id": "google-gemini-3.8-flash", // 模型 id，与 ai-foundation 一致，提交任务时原样回传
+                "name": "Gemini 3.8 Flash", // 展示名称：取 ai-foundation 的 label，img-studio 配了 display_name 时用它覆盖
+                "description": "最新旗舰 Flash 模型，专为长流程编程和自主智能体设计，支持可调节思维深度和多步骤工具编排。", // 悬停说明，取 ai-foundation 的 description
+                "node_type": "text", // 模型挂在哪类节点
+                "tag": "", // 角标：'' 无角标 / 'New'，取 img-studio canvas_model.tag
+                "capabilities": { // key 为该模型支持的能力 id，没有的 key 表示不支持；value 为服务端算好的生效配置，前端直接用
+                    "text_generate": {
+                        "name": "生成文本", // 能力名称，与顶层 capabilities[] 中同 id 能力的 name 一致
+                        "params": [], // 生效参数列表；空数组表示没有可选参数
+                        "materials": {} // 生效素材上限
+                    },
+                    "image_reverse_prompt": {
+                        "name": "图片反推",
+                        "params": [],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "video_understanding": {
+                        "name": "视频理解",
+                        "params": [],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.8-flash"
+            ], // 节点可选模型 id（有序）：完整模型对象按 id 从模型列表接口（4.1）的 models 中取；default_model 的 id 一定在其中
+            "slots": { // action 挂载位置，按数组顺序展示；try 与 toolbar 均通过 action 引用 actions[].id
+                "try": [ // 空白态的“试试”按钮；只看有可用内容的上游，按配置顺序取首个命中项
+                    {
+                        "upstream": "none", // 没有可用内容的上游；有连线但上游仍为空也按 none 处理
+                        "actions": [
+                            {
+                                "action": "text_generate" // 写下描述生成文本
+                            },
+                            {
+                                "action": "write_content" // 自己编写内容
+                            }
+                        ]
+                    },
+                    {
+                        "upstream": "text",
+                        "actions": [
+                            {
+                                "action": "text_generate"
+                            }
+                        ]
+                    },
+                    {
+                        "upstream": "video",
+                        "actions": [
+                            { "action": "video_summary" },
+                            { "action": "video_shot_breakdown" },
+                            { "action": "video_to_script" },
+                            { "action": "video_reverse_prompt" }
+                        ]
+                    },
+                    {
+                        "upstream": "image",
+                        "actions": [
+                            { "action": "image_reverse_prompt" }
+                        ]
+                    }
+                ],
+                "toolbar": [ // 选中节点后出现的工具条
+                    {
+                        "action": "add_to_chat" // 引用 actions[].id
+                    },
+                    {
+                        "action": "edit_text"
+                       
+                    },
+                    {
+                        "action": "preview",
+                        "divider_before": true // 可选，缺省 false；只作用于当前 toolbar 位置，首项忽略
+                    },
+                    {
+                        "action": "download"
+                    },
+                    {
+                        "action": "prompt_info"
+                    }
+                ]
+                
+            }
+        },
+        {
+            "id": "image",
+            "name": "图片",
+            "description": "生成和编辑图片",
+            "icon": "photo",
+            "default_capability": "text_to_image",
+            "default_model": {
+                "id": "google-gemini-3.1-flash-image",
+                "name": "Nano Banana 2",
+                "description": "高效图片生成与会话编辑模型，支持 512px–4K 多档分辨率，适合高量开发场景。",
+                "node_type": "image",
+                "tag": "",
+                "capabilities": {
+                    "text_to_image": {
+                        "name": "文生图",
+                        "params": [
+                            {
+                                "key": "resolution", // 参数 key，沿用 ai-foundation：resolution / aspect_ratio / duration_seconds / enable_audio；展示文案由前端维护
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ], // 可选值（有序）
+                                "default": "1K" // 默认值，一定在 options 中
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "image_edit": {
+                        "name": "单图编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "multi_reference_image": {
+                        "name": "多图参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 14
+                            }
+                        } // 能力结构约束（min 1）∩ ai-foundation max_reference_picture（14）；超过上限时模型下拉隐藏该模型
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.1-flash-image",
+                "google-gemini-nano-banana-2.1",
+                "google-gemini-3-pro-image",
+                "google-gemini-3.1-flash-lite-image",
+                "byteplus-seedream-5.0-pro",
+                "byteplus-seedream-5.0-lite"
+            ],
+            "slots": {
+                "try": [],
+                "toolbar": [
+                    {
+                        "action": "add_to_chat"
+                    },
+                    {
+                        "action": "layer_split"
+                    },
+                    {
+                        "action": "image_annotate"
+                    },
+                    {
+                        "action": "upscale"
+                    },
+                    {
+                        "action": "preview",
+                        "divider_before": true // 可选，缺省 false；只作用于当前 toolbar 位置，首项忽略
+                    },
+                    {
+                        "action": "download"
+                    },
+                    {
+                        "action": "prompt_info"
+                    }
+                    
+                ]
+            }
+        },
+        {
+            "id": "video",
+            "name": "视频",
+            "description": "生成和编辑视频",
+            "icon": "movie",
+            "default_capability": "text_to_video",
+            "default_model": {
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            }, // max = 0：该模型在此能力下不接受音频（第 9 节 D1）
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        // 没有出现的参数表示不支持输入：Omni 视频编辑没有宽高比和时长，前端不展示，提交时也不传
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ],
+            "slots": {
+                "try": [
+                    {
+                        "upstream": "none",
+                        "actions": [
+                            {
+                                "action": "first_last_frame_to_video"
+                            },
+                            {
+                                "action": "first_frame_to_video"
+                            }
+                        ]
+                    },
+                    {
+                        "upstream": "text",
+                        "actions": [
+                            {
+                                "action": "first_last_frame_to_video"
+                            },
+                            {
+                                "action": "first_frame_to_video"
+                            }
+                        ]
+                    },
+                    {
+                        "upstream": "image",
+                        "actions": [
+                            {
+                                "action": "first_last_frame_to_video"
+                            },
+                            {
+                                "action": "first_frame_to_video"
+                            }
+                        ]
+                    },
+                    {
+                        "upstream": "audio",
+                        "actions": [
+                            {
+                                "action": "first_last_frame_to_video"
+                            },
+                            {
+                                "action": "first_frame_to_video"
+                            }
+                        ]
+                    }
+                ],
+                "toolbar": [
+                    {
+                        "action": "video_edit"
+                    },
+                    {
+                        "action": "video_extend"
+                    },
+                    {
+                        "action": "regenerate"
+                    },
+                    {
+                        "action": "add_to_chat"
+                    },
+                    {
+                        "action": "preview",
+                        "divider_before": true // 可选，缺省 false；只作用于当前 toolbar 位置，首项忽略
+                    },
+                    {
+                        "action": "download"
+                    },
+                    {
+                        "action": "prompt_info"
+                    }
+                ]
+            }
+        },
+        { // 示意：音频节点当前不下发（SeedAudio 未接入 ai-foundation，见本节开头说明）
+            "id": "audio",
+            "name": "音频",
+            "description": "生成配音、音效与配乐",
+            "icon": "waveform",
+            "default_capability": "text_to_audio",
+            "default_model": { // 示意：SeedAudio 尚未接入 ai-foundation（第 9 节 D7），id、名称、参数以接入后为准
+                "id": "byteplus-seedaudio",
+                "name": "SeedAudio",
+                "description": "字节跳动 SeedAudio 音频生成，支持配音、音效与配乐。",
+                "node_type": "audio",
+                "tag": "",
+                "capabilities": {
+                    "text_to_audio": {
+                        "name": "生成音频",
+                        "params": [],
+                        "materials": {}
+                    } // 参数待 ai-foundation 提供，暂无可选参数
+                }
+            },
+            "model_list": [
+                "byteplus-seedaudio"
+            ],
+            "slots": {
+                "try": [],
+                "toolbar": [
+                    {
+                        "action": "add_to_chat"
+                    },
+                    {
+                        "action": "preview",
+                        "divider_before": true // 可选，缺省 false；只作用于当前 toolbar 位置，首项忽略
+                    },
+                    {
+                        "action": "download"
+                    },
+                    {
+                        "action": "prompt_info"
+                    }
+                ]
+            }
+        }
+    ],
+    // ───── 组节点的 toolbar 也是从 actions[].id 中取，前端不做重复强校验 ─────
+    "selection_slots": {
+        "single_group": [
+            {
+                "action": "run_selected_group"
+            }
+        ]
+    },
+    // ───── 连线规则：上游节点类型能否连到下游节点类型，以什么角色参与 文本、图片、视频、音频之间是否能连线的规则─────
+    "connection_rules": [
+        {
+            "source": "text", // 上游节点类型
+            "target": "text", // 下游节点类型
+            "allowed": true // 是否允许连线；false 时前端拒绝连线，其他字段省略
+        },
+        {
+            "source": "text",
+            "target": "image",
+            "allowed": true
+        },
+        {
+            "source": "text",
+            "target": "video",
+            "allowed": true,
+
+        },
+        {
+            "source": "text",
+            "target": "audio",
+            "allowed": true
+        }, // 示意：一端为音频的规则当前不下发，下同
+        {
+            "source": "image",
+            "target": "text",
+            "allowed": true
+        },
+        {
+            "source": "image",
+            "target": "image",
+            "allowed": true
+        },
+        {
+            "source": "image",
+            "target": "video",
+            "allowed": true
+        },
+        {
+            "source": "image",
+            "target": "audio",
+            "allowed": true
+        },
+        {
+            "source": "video",
+            "target": "text",
+            "allowed": true
+        },
+        {
+            "source": "video",
+            "target": "video",
+            "allowed": true
+        },
+        {
+            "source": "video",
+            "target": "image",
+            "allowed": false
+        },
+        {
+            "source": "video",
+            "target": "audio",
+            "allowed": false
+        },
+        {
+            "source": "audio",
+            "target": "video",
+            "allowed": true
+        },
+        {
+            "source": "audio",
+            "target": "text",
+            "allowed": true
+        },
+        {
+            "source": "audio",
+            "target": "image",
+            "allowed": false
+        },
+        {
+            "source": "audio",
+            "target": "audio",
+            "allowed": true
+        }
+    ],
+    // ───── 能力（模式）：数组顺序即模式下拉顺序，不可用的不下发，模型做各种操作的时候的限制，主要运用到action的能力以及模型的选择的限制，这是根据模型能力来确定的 ─────
+    "capabilities": [
+        {
+            "id": "text_to_video", // 能力 id，与 ai-foundation 的模式 id 对齐
+            "name": "文生视频", // 模式名称（模式下拉、模式栏展示）
+            "node_type": "video", // 所属节点类型
+            "icon": "square-letter-t", // 图标 key
+            "selector": "manual", // 选择方式：manual 用户在模式下拉里选 / auto 按素材或上游自动判定 / action 只能由 action 触发
+            "default_model": { // 该能力的默认模型：完整模型对象，其 id 一定在 model_list 中；null 表示不需要选模型；同上文首次出现的 google-gemini-omni-1.1-flash-preview
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ], // 支持该能力的模型 id（有序）；空数组表示不需要选模型
+            "placeholder": "描述你想要生成的画面内容", // 输入框提示语；不下发时前端用默认文案
+            "materials": { // 结构约束：接受哪些媒体及其角色；没写的媒体表示不接受。具体数量上限看模型对象的 capabilities[cap].materials
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                } // 文本上游只作上下文，不计入素材数量
+            },
+            "disabled_tips": { // 置灰原因文案（悬停展示），key 为置灰原因
+                "model_unsupported": "当前模型不支持文生视频", // 当前模型不支持该能力
+                "materials_exceeded": "已连接图片/视频参考，请使用全能参考" // 素材超过上限，或连了不接受的媒体
+            }
+        },
+        {
+            "id": "multi_reference_to_video",
+            "name": "全能参考",
+            "node_type": "video",
+            "icon": "square-plus",
+            "selector": "manual",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-omni-1.1-flash-preview
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ],
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "image": {
+                    "roles": [
+                        "reference_image"
+                    ]
+                }, // 可用角色列表，与 ai-foundation 角色名一致；不写 min / max 表示结构上不限数量
+                "video": {
+                    "roles": [
+                        "reference_video"
+                    ]
+                },
+                "audio": {
+                    "roles": [
+                        "reference_audio"
+                    ]
+                }
+            },
+            "require_any_material": true, // 至少需要一个图片 / 视频 / 音频素材（文本上下文不算），否则置灰
+            "disabled_tips": {
+                "materials_insufficient": "需要至少 1 个图片 / 视频 / 音频参考", // 素材少于下限，或 require_any_material 不满足
+                "model_unsupported": "当前模型不支持全能参考"
+            }
+        },
+        {
+            "id": "first_frame_to_video",
+            "name": "图生视频",
+            "node_type": "video",
+            "icon": "photo",
+            "selector": "manual",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-omni-1.1-flash-preview
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ],
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "image": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "first_frame"
+                    ]
+                } // 结构上固定的数量：只能 1 张，作为首帧
+            },
+            "disabled_tips": {
+                "materials_insufficient": "需要 1 张首帧图片",
+                "materials_exceeded": "图生视频只能使用 1 张图片"
+            }
+        },
+        {
+            "id": "first_last_frame_to_video",
+            "name": "首尾帧",
+            "node_type": "video",
+            "icon": "copy",
+            "selector": "manual",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-omni-1.1-flash-preview
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ],
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "image": {
+                    "min": 2,
+                    "max": 2,
+                    "roles": [
+                        "first_frame",
+                        "last_frame"
+                    ]
+                } // 固定 2 张；roles 按顺序对应第 1、2 张
+            },
+            "disabled_tips": {
+                "materials_insufficient": "需要 2 张图片（首帧、尾帧）"
+            }
+        },
+        {
+            "id": "video_edit",
+            "name": "视频编辑",
+            "node_type": "video",
+            "icon": "video",
+            "selector": "manual",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-omni-1.1-flash-preview
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ],
+            "placeholder": "请输入视频编辑需求",
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "video": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "reference_video"
+                    ]
+                }, // 待编辑的源视频，只能 1 段
+                "image": {
+                    "roles": [
+                        "reference_image"
+                    ]
+                }
+            },
+            "disabled_tips": {
+                "materials_insufficient": "需要 1 段待编辑视频"
+            }
+        },
+        {
+            "id": "video_extension",
+            "name": "视频延长",
+            "node_type": "video",
+            "icon": "arrow-bar-right",
+            "selector": "action", // 只能由"视频延长"action 触发，不出现在模式下拉
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-omni-1.1-flash-preview
+                "id": "google-gemini-omni-1.1-flash-preview",
+                "name": "Gemini Omni 1.1 Flash",
+                "description": "多模态视频生成与编辑，支持参考图/视频融合生成、视频编辑和视频扩展等高级能力，原生音频输出。",
+                "node_type": "video",
+                "tag": "",
+                "capabilities": {
+                    "text_to_video": {
+                        "name": "文生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "multi_reference_to_video": {
+                        "name": "全能参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "video": {
+                                "min": 0,
+                                "max": 3
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 8
+                            }
+                        }
+                    },
+                    "first_frame_to_video": {
+                        "name": "图生视频",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "first_last_frame_to_video": {
+                        "name": "首尾帧",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "16:9",
+                                    "9:16"
+                                ],
+                                "default": "16:9"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 2,
+                                "max": 2
+                            }
+                        }
+                    },
+                    "video_edit": {
+                        "name": "视频编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 5
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 6
+                            }
+                        }
+                    },
+                    "video_extension": {
+                        "name": "视频延长",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "360p",
+                                    "720p",
+                                    "1080p",
+                                    "4k"
+                                ],
+                                "default": "720p"
+                            },
+                            {
+                                "key": "duration_seconds",
+                                "options": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    7,
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "default": 6
+                            }
+                        ],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            },
+                            "image": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "audio": {
+                                "min": 0,
+                                "max": 0
+                            },
+                            "total": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-omni-1.1-flash-preview",
+                "byteplus-seedance-2.5",
+                "byteplus-seedance-2.0",
+                "byteplus-seedance-2.0-fast",
+                "byteplus-seedance-2.0-mini"
+            ],
+            "placeholder": "请输入视频延长内容或连接延长所需素材",
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "video": {
+                    "min": 1,
+                    "roles": [
+                        "reference_video"
+                    ]
+                }, // 第 1 段为待延长的源视频，其余作为参考
+                "image": {
+                    "roles": [
+                        "reference_image"
+                    ]
+                },
+                "audio": {
+                    "roles": [
+                        "reference_audio"
+                    ]
+                }
+            },
+            "disabled_tips": {
+                "materials_insufficient": "需要 1 段待延长视频",
+                "model_unsupported": "当前模型不支持视频延长"
+            }
+        },
+        {
+            "id": "video_upscale",
+            "name": "视频高清",
+            "node_type": "video",
+            "icon": "badge-hd",
+            "selector": "action",
+            "default_model": null, // 工具类能力，不需要选模型
+            "model_list": [],
+            "materials": {
+                "video": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "source"
+                    ]
+                }
+            } // source：被处理的源素材（来自触发 action 的节点）
+        },
+        {
+            "id": "text_to_image",
+            "name": "文生图",
+            "node_type": "image",
+            "selector": "auto", // 图片节点按参考图数量自动判定：0 张文生图 / 1 张单图编辑 / 多张多图参考
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-3.1-flash-image
+                "id": "google-gemini-3.1-flash-image",
+                "name": "Nano Banana 2",
+                "description": "高效图片生成与会话编辑模型，支持 512px–4K 多档分辨率，适合高量开发场景。",
+                "node_type": "image",
+                "tag": "",
+                "capabilities": {
+                    "text_to_image": {
+                        "name": "文生图",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "image_edit": {
+                        "name": "单图编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "multi_reference_image": {
+                        "name": "多图参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 14
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.1-flash-image",
+                "google-gemini-nano-banana-2.1",
+                "google-gemini-3-pro-image",
+                "google-gemini-3.1-flash-lite-image",
+                "byteplus-seedream-5.0-pro",
+                "byteplus-seedream-5.0-lite"
+            ],
+            "placeholder": "可直接文字生图，或上传图片输入文字指令对图片进行编辑；输入 @ 引用素材、/ 调用 Skill",
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "image_edit",
+            "name": "单图编辑",
+            "node_type": "image",
+            "selector": "auto",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-3.1-flash-image
+                "id": "google-gemini-3.1-flash-image",
+                "name": "Nano Banana 2",
+                "description": "高效图片生成与会话编辑模型，支持 512px–4K 多档分辨率，适合高量开发场景。",
+                "node_type": "image",
+                "tag": "",
+                "capabilities": {
+                    "text_to_image": {
+                        "name": "文生图",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "image_edit": {
+                        "name": "单图编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "multi_reference_image": {
+                        "name": "多图参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 14
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.1-flash-image",
+                "google-gemini-nano-banana-2.1",
+                "google-gemini-3-pro-image",
+                "google-gemini-3.1-flash-lite-image",
+                "byteplus-seedream-5.0-pro",
+                "byteplus-seedream-5.0-lite"
+            ],
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "image": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "reference_image"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "multi_reference_image",
+            "name": "多图参考",
+            "node_type": "image",
+            "selector": "auto",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-3.1-flash-image
+                "id": "google-gemini-3.1-flash-image",
+                "name": "Nano Banana 2",
+                "description": "高效图片生成与会话编辑模型，支持 512px–4K 多档分辨率，适合高量开发场景。",
+                "node_type": "image",
+                "tag": "",
+                "capabilities": {
+                    "text_to_image": {
+                        "name": "文生图",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {}
+                    },
+                    "image_edit": {
+                        "name": "单图编辑",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "multi_reference_image": {
+                        "name": "多图参考",
+                        "params": [
+                            {
+                                "key": "resolution",
+                                "options": [
+                                    "512",
+                                    "1K",
+                                    "2K",
+                                    "4K"
+                                ],
+                                "default": "1K"
+                            },
+                            {
+                                "key": "aspect_ratio",
+                                "options": [
+                                    "1:1",
+                                    "3:2",
+                                    "2:3",
+                                    "3:4",
+                                    "1:4",
+                                    "4:1",
+                                    "4:3",
+                                    "4:5",
+                                    "5:4",
+                                    "1:8",
+                                    "8:1",
+                                    "9:16",
+                                    "16:9",
+                                    "21:9",
+                                    "9:21"
+                                ],
+                                "default": "1:1"
+                            }
+                        ],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 14
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.1-flash-image",
+                "google-gemini-nano-banana-2.1",
+                "google-gemini-3-pro-image",
+                "google-gemini-3.1-flash-lite-image",
+                "byteplus-seedream-5.0-pro",
+                "byteplus-seedream-5.0-lite"
+            ],
+            "materials": {
+                "text": {
+                    "roles": [
+                        "context"
+                    ]
+                },
+                "image": {
+                    "min": 1,
+                    "roles": [
+                        "reference_image"
+                    ]
+                }
+            } // 至少 1 张，上限取模型
+        },
+        {
+            "id": "image_layer_split",
+            "name": "图层拆分",
+            "node_type": "image",
+            "selector": "action",
+            "default_model": null,
+            "model_list": [],
+            "placeholder": "填写想拆的图层（留空自动识别）",
+            "materials": {
+                "image": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "source"
+                    ]
+                }
+            },
+            "output": { // 产出约束，只有产物和普通生成不同时才下发
+                "node_type": "image", // 产物节点类型
+                "max_count": 16 // 最多产出个数（图层拆分最多 16 层）
+            }
+        },
+        {
+            "id": "image_upscale",
+            "name": "图片高清",
+            "node_type": "image",
+            "selector": "action",
+            "default_model": null,
+            "model_list": [],
+            "materials": {
+                "image": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "source"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "text_generate",
+            "name": "生成文本",
+            "node_type": "text",
+            "selector": "auto", // 文本节点按上游类型自动判定：无图片 / 视频上游时为生成文本
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-3.8-flash
+                "id": "google-gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash",
+                "description": "最新旗舰 Flash 模型，专为长流程编程和自主智能体设计，支持可调节思维深度和多步骤工具编排。",
+                "node_type": "text",
+                "tag": "",
+                "capabilities": {
+                    "text_generate": {
+                        "name": "生成文本",
+                        "params": [],
+                        "materials": {}
+                    },
+                    "image_reverse_prompt": {
+                        "name": "图片反推",
+                        "params": [],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "video_understanding": {
+                        "name": "视频理解",
+                        "params": [],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.8-flash"
+            ],
+            "materials": {} // 空对象：不接受图片 / 视频 / 音频素材
+        },
+        {
+            "id": "image_reverse_prompt",
+            "name": "图片反推",
+            "node_type": "text",
+            "selector": "auto",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-3.8-flash
+                "id": "google-gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash",
+                "description": "最新旗舰 Flash 模型，专为长流程编程和自主智能体设计，支持可调节思维深度和多步骤工具编排。",
+                "node_type": "text",
+                "tag": "",
+                "capabilities": {
+                    "text_generate": {
+                        "name": "生成文本",
+                        "params": [],
+                        "materials": {}
+                    },
+                    "image_reverse_prompt": {
+                        "name": "图片反推",
+                        "params": [],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "video_understanding": {
+                        "name": "视频理解",
+                        "params": [],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.8-flash"
+            ],
+            "placeholder": "留空直接反推这张图的提示词，也可以补充要求",
+            "materials": {
+                "image": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "source"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "video_understanding",
+            "name": "视频理解",
+            "node_type": "text",
+            "selector": "auto",
+            "default_model": { // 完整模型对象，同上文首次出现的 google-gemini-3.8-flash
+                "id": "google-gemini-3.8-flash",
+                "name": "Gemini 3.8 Flash",
+                "description": "最新旗舰 Flash 模型，专为长流程编程和自主智能体设计，支持可调节思维深度和多步骤工具编排。",
+                "node_type": "text",
+                "tag": "",
+                "capabilities": {
+                    "text_generate": {
+                        "name": "生成文本",
+                        "params": [],
+                        "materials": {}
+                    },
+                    "image_reverse_prompt": {
+                        "name": "图片反推",
+                        "params": [],
+                        "materials": {
+                            "image": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    },
+                    "video_understanding": {
+                        "name": "视频理解",
+                        "params": [],
+                        "materials": {
+                            "video": {
+                                "min": 1,
+                                "max": 1
+                            }
+                        }
+                    }
+                }
+            },
+            "model_list": [
+                "google-gemini-3.8-flash"
+            ],
+            "placeholder": "也可以自己输入需求，留空默认生成摘要",
+            "materials": {
+                "video": {
+                    "min": 1,
+                    "max": 1,
+                    "roles": [
+                        "source"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "text_to_audio", // 示意：当前没有可用模型，不下发
+            "name": "生成音频",
+            "node_type": "audio",
+            "selector": "auto",
+            "default_model": { // 完整模型对象，同上文首次出现的 byteplus-seedaudio
+                "id": "byteplus-seedaudio",
+                "name": "SeedAudio",
+                "description": "字节跳动 SeedAudio 音频生成，支持配音、音效与配乐。",
+                "node_type": "audio",
+                "tag": "",
+                "capabilities": {
+                    "text_to_audio": {
+                        "name": "生成音频",
+                        "params": [],
+                        "materials": {}
+                    }
+                }
+            },
+            "model_list": [
+                "byteplus-seedaudio"
+            ],
+            "placeholder": "输入你的音频创作需求",
+            "materials": {}
+        }
+    ],
+    // ───── action：用户可点的入口（按钮或菜单项），由 node_types[].slots 引用；不可用的不下发 ─────
+    "actions": [
+        {
+            "label": "添加到会话框",
+            "id": "add_to_chat",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "message-circle-plus",
+            "handlerFile": "addToChatAction"
+        },
+        {
+            "label": "编辑文本",
+            "id": "edit_text",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "activeLabel": "完成",
+            "dividerBefore": true,
+            "handlerFile": "editTextAction"
+        },
+        {
+            "label": "调整角度",
+            "id": "camera_angle",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "cameraAngleAction"
+        },
+        {
+            "label": "调整灯光",
+            "id": "lighting_edit",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "lightingEditAction"
+        },
+        {
+            "label": "反推提示词",
+            "id": "reverse",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "photo-search",
+            "dividerBefore": true,
+            "handlerFile": "reverseAction"
+        },
+        {
+            "label": "切换锚点",
+            "id": "toggle_anchor",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "toggleAnchorAction"
+        },
+        {
+            "label": "剪辑视频",
+            "id": "video_clip",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "videoClipAction"
+        },
+        {
+            "label": "视频抽帧",
+            "id": "video_frames",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "videoFramesAction"
+        },
+        {
+            "label": "执行",
+            "id": "run",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "runAction"
+        },
+        {
+            "label": "取消",
+            "id": "cancel",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "cancelAction"
+        },
+        {
+            "label": "提交节点生成",
+            "id": "run_node",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "runNodeAction"
+        },
+        {
+            "label": "提交图片编辑",
+            "id": "run_image_edit",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "runImageEditAction"
+        },
+        {
+            "label": "高清",
+            "id": "upscale",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "photo-up",
+            "handlerFile": "upscaleAction"
+        },
+        {
+            "label": "图层拆分",
+            "id": "layer_split",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "layers-difference",
+            "handlerFile": "layerSplitAction"
+        },
+        { // 标注入口暂未绑定前端处理模块
+            "label": "标注",
+            "id": "image_annotate",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "重新生成",
+            "id": "regenerate",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "refresh",
+            "handlerFile": "regenerateAction"
+        },
+        {
+            "label": "编辑视频",
+            "id": "video_edit",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "pencil",
+            "handlerFile": "videoEditAction"
+        },
+        {
+            "label": "延长视频",
+            "id": "video_extend",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "player-track-next",
+            "handlerFile": "videoExtendAction"
+        },
+        {
+            "label": "智能生成视频提示词",
+            "id": "video_prompt",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "videoPromptAction"
+        },
+        {
+            "label": "图片编辑",
+            "id": "image_edit",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "adjustments",
+            "handlerFile": "imageEditAction"
+        },
+        {
+            "label": "放大预览",
+            "id": "preview",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "arrows-diagonal",
+            "display": "icon",
+            "dividerBefore": true,
+            "handlerFile": "previewAction"
+        },
+        {
+            "label": "下载",
+            "id": "download",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "download",
+            "display": "icon",
+            "handlerFile": "downloadAction"
+        },
+        {
+            "label": "查看提示词",
+            "id": "prompt_info",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "icon": "info-circle",
+            "display": "icon",
+            "handlerFile": "promptInfoAction"
+        },
+        {
+            "label": "查看历史",
+            "id": "open_history",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "historyAction"
+        },
+        {
+            "label": "提示词样例",
+            "id": "open_prompt_samples",
+            "scope": "node",
+            "placement": "action",
+            "type": "action",
+            "handlerFile": "promptSamplesAction"
+        },
+        {
+            "label": "整组执行",
+            "id": "run_selected_group",
+            "scope": "group",
+            "placement": "action",
+            "type": "action",
+            "activeLabel": "执行中…",
+            "icon": "player-play",
+            "handlerFile": "selectedGroupAction"
+        },
+        {
+            "label": "创建模板",
+            "id": "create_group_template",
+            "scope": "group",
+            "placement": "action",
+            "type": "action",
+            "icon": "layout-grid-add",
+            "handlerFile": "createGroupTemplateAction"
+        },
+        {
+            "label": "创建工作流",
+            "id": "create_group_workflow",
+            "scope": "group",
+            "placement": "action",
+            "type": "action",
+            "icon": "route",
+            "handlerFile": "createGroupWorkflowAction"
+        },
+        // 空节点 Try 暂只登记入口；具体处理模块由后续业务接入。
+        {
+            "label": "写下描述生成文本",
+            "id": "text_generate",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "自己编写内容",
+            "id": "write_content",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "反推提示词",
+            "id": "image_reverse_prompt",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "总结这个视频",
+            "id": "video_summary",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "按镜头拆解",
+            "id": "video_shot_breakdown",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "整理成脚本",
+            "id": "video_to_script",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "反推提示词",
+            "id": "video_reverse_prompt",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "icon": "copy",
+            "id": "text_to_video",
+            "label": "描述生成视频",
+            "placement": "try",
+            "scope": "node",
+            "type": "action"
+        },
+        {
+            "label": "首尾帧生成视频",
+            "id": "first_last_frame_to_video",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        },
+        {
+            "label": "首帧生成视频",
+            "id": "first_frame_to_video",
+            "scope": "node",
+            "placement": "try",
+            "type": "action",
+            "handlerFile": {}
+        }
+    ]
+}

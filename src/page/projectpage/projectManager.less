@@ -1,0 +1,178 @@
+/* 项目目录的网格、列表和菜单外观；所有规则限定在项目页，保留共用组件的行为。 */
+@layer components {
+.workspace-projects .tc-pm__main {
+  background: transparent;
+  height: auto;
+  overflow: visible;
+}
+.workspace-projects .tc-pm__content {
+  padding: 0;
+  max-width: none;
+}
+.workspace-projects .tc-pm__grid {
+  align-content: start;
+}
+.workspace-projects .tc-pm__card {
+  min-width: 0;
+  cursor: pointer;
+}
+.workspace-projects .tc-pm__card-left,
+.workspace-projects .tc-pm__card-meta {
+  min-width: 0;
+}
+.workspace-projects .tc-pm__project-link {
+  display: block;
+  text-decoration: none;
+}
+.workspace-projects .tc-pm__project-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-xl);
+}
+.workspace-projects .tc-pm__project-link:focus-visible {
+  outline: none;
+}
+.workspace-projects .tc-pm__project-link:focus-visible::after {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+/* 项目菜单位于整卡链接上层；网格按悬停或键盘焦点显示，列表常显。 */
+.workspace-projects .tc-pm__card-menu-area {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 2;
+}
+.workspace-projects .tc-pm__card-menu-area.is-list {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+}
+
+/* 在工具层内限定页面外观，覆盖此页原有工具类而不影响其他页面。 */
+@layer utilities {
+  .workspace-home:has(.workspace-projects) { background: #f9f9fc; }
+  .workspace-projects {
+    --primary: #7955ff;
+    --ring: #7955ff;
+    --muted-foreground: #8590a2;
+    --border: #e2e4ec;
+    --muted: #f2f3f7;
+    color: #091426;
+    container-type: inline-size;
+
+    > header { padding-bottom: 16px; }
+    .tc-pm__tabs [data-slot='tabs-list'] { height: 42px; gap: 24px; padding: 0; }
+    .tc-pm__tabs [data-slot='tabs-trigger'] {
+      padding: 0 2px;
+      border: 0;
+      border-radius: 0;
+      color: #697586;
+      font-weight: 400;
+      &[data-active] { color: var(--primary); font-weight: 600; }
+      &::after { bottom: -1px; }
+    }
+    .tc-pm__toolbar input { height: 42px; border-radius: 9px; background: white; box-shadow: none; color: #929bad; font-size: 13px; padding-left: 38px; }
+    /* 搜索框聚焦时仅改变描边与外圈，不改变尺寸；错误态继续使用共用输入框的提示。 */
+    .tc-pm__toolbar input:focus:not([aria-invalid='true']) {
+      border-color: #b5a3ff;
+      box-shadow: 0 0 0 3px #7955ff0d;
+    }
+    .tc-pm__toolbar [data-slot='field'] .pointer-events-none { left: 14px; }
+    /* 视图组与搜索框等高，内部按钮扣除上下各 3px 的留白。 */
+    .tc-pm__view-switch { height: 42px; padding: 3px; gap: 2px; }
+    .tc-pm__view-switch button { width: 38px; height: 36px; border-radius: 6px; }
+    .tc-pm__view-switch svg { width: 14px; height: 14px; }
+    .tc-pm__grid--cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .tc-pm__grid--cards .tc-pm__card {
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 1px 2px #15234208;
+      border: 1px solid #e9eaf0;
+      --tw-ring-shadow: 0 0 #0000;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      &:hover { transform: translateY(-4px); box-shadow: 0 16px 28px #18223826; }
+      &.is-focused { outline: 2px solid var(--primary); }
+    }
+    .tc-pm__grid--cards .tc-pm__cover {
+      aspect-ratio: 16 / 9;
+    }
+    .tc-pm__grid--cards .tc-pm__card-row { min-height: 80px; padding: 12px 16px; gap: 8px; }
+    .tc-pm__card-meta { gap: 8px; }
+    .tc-pm__project-link { font-weight: 500; color: #091426; }
+    .tc-pm__details { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 22px; font-size: 12px; }
+    .tc-pm__badge { flex-shrink: 0; padding: 3px 8px; border-radius: 4px; background: #eee9ff; color: #7955ff; font-size: 11px; line-height: 16px; }
+    .tc-pm__details > :last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-pm__card-menu-area { right: 10px; bottom: 10px; }
+    .tc-pm__card-menu-area button { width: 28px; height: 28px; color: #697586; }
+    .tc-pm__create-card--grid {
+      border: 1px dashed #d3d7e2;
+      border-radius: 14px;
+      background: #fcfcfe;
+      box-shadow: 0 1px 2px #15234208;
+      --tw-ring-shadow: 0 0 #0000;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      > span:first-child { background: #f3f5fa; }
+      > span:last-child { min-height: 80px; padding: 12px 16px; gap: 8px; font-weight: 500; }
+      .tc-pm__create-icon { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border: 1px solid #d3d7e2; border-radius: 50%; }
+      .tc-pm__create-icon svg { width: 16px; height: 16px; }
+      /* 仅抬升当前新建卡片，不改变网格占位；创建中禁用按钮不响应悬停动效。 */
+      &:hover:not(:disabled) { transform: translateY(-4px); border-color: var(--primary); background: #fcfcfe; box-shadow: 0 16px 28px #18223826; }
+      &:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    }
+    .tc-pm__create-description { font-size: 12px; line-height: 16px; font-weight: 400; color: #929bad; }
+    .tc-pm__list-header { display: grid; grid-template-columns: minmax(0, 1fr) 160px 44px; gap: 12px; padding: 0 8px 12px 64px; border-bottom: 1px solid var(--border); color: #929bad; font-size: 12px; }
+    .tc-pm__list-header > :last-child { text-align: right; }
+    /* 列表行始终保持透明底色，覆盖卡片工具类的悬停底色；菜单交互样式独立保留。 */
+    .tc-pm__grid--list .tc-pm__card { min-height: 72px; padding: 12px 8px; gap: 12px; background: transparent; border-bottom: 1px solid #f0f1f5; }
+    /* 列表缺省标识与卡片标签统一使用项目页主题紫色。 */
+    .tc-pm__grid--list .tc-pm__cover { border: 1px solid #e8e4f8; border-radius: 11px; background: #f5f3ff; color: var(--primary); }
+    .tc-pm__grid--list .tc-pm__card-row { padding-right: 56px; }
+    .tc-pm__grid--list .tc-pm__details { width: 160px; padding: 0; font-size: 14px; }
+    .tc-pm__grid--list .tc-pm__details time { font-size: inherit; }
+    .tc-pm__grid--list .tc-pm__badge { display: none; }
+    /* 三类目录的列表视图不展示新建入口，也不保留布局或键盘焦点占位。 */
+    .tc-pm__grid--list .tc-pm__create-card { display: none; }
+    /* 触屏保持菜单可见；鼠标悬停、键盘焦点和展开菜单时均可操作。 */
+    @media (hover: hover) and (pointer: fine) {
+      .tc-pm__grid--cards .tc-pm__card-menu-area { opacity: 0; transition: opacity 150ms ease; }
+      .tc-pm__grid--cards .tc-pm__card:hover .tc-pm__card-menu-area,
+      .tc-pm__grid--cards .tc-pm__card:has([aria-expanded='true']) .tc-pm__card-menu-area,
+      .tc-pm__grid--cards .tc-pm__card:focus-within .tc-pm__card-menu-area { opacity: 1; }
+    }
+  }
+  /* 菜单使用 Portal，需要单独的页面专用类，不能依赖父容器选择器。 */
+  .tc-pm__menu { min-width: 132px; padding: 6px; border: 1px solid #e2e4ec; border-radius: 8px; background: white; box-shadow: 0 12px 28px #18223824; }
+  /* Base UI 的鼠标与键盘高亮共用同一外观；删除项始终保留红色语义。 */
+  .tc-pm__menu [role='menuitem'] {
+    min-height: 34px;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    &:not([data-disabled])[data-highlighted] { background: #f4f3f9; }
+    &[data-variant='destructive'] { color: #ff4265; }
+    &[data-variant='destructive'] svg { color: inherit; }
+  }
+  @container (max-width: 740px) {
+    .workspace-projects .tc-pm__grid--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 480px) {
+    .workspace-projects .tc-pm__grid--cards { grid-template-columns: minmax(0, 1fr); }
+    .workspace-projects .tc-pm__list-header { grid-template-columns: minmax(0, 1fr) 44px; }
+    .workspace-projects .tc-pm__list-header > :nth-child(2) { display: none; }
+    .workspace-projects .tc-pm__grid--list .tc-pm__card-meta,
+    .workspace-projects .tc-pm__grid--list .tc-pm__card-row { flex-direction: column; align-items: stretch; gap: 4px; }
+    .workspace-projects .tc-pm__grid--list .tc-pm__details { width: auto; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .workspace-projects .tc-pm__create-card--grid:hover:not(:disabled),
+    .workspace-projects .tc-pm__grid--cards .tc-pm__card:hover,
+    .workspace-projects .tc-pm__grid--cards .tc-pm__card,
+    .workspace-projects .tc-pm__create-card--grid,
+    .workspace-projects .tc-pm__card-menu-area { transition: none; transform: none; }
+  }
+}

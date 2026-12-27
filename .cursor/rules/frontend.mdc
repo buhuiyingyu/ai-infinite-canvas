@@ -1,0 +1,26 @@
+---
+description: React 页面、shadcn/ui 组件、主题与界面交互约束。
+globs:
+  - "src/**/*.tsx"
+  - "src/**/*.css"
+  - "src/**/*.less"
+  - "components.json"
+alwaysApply: false
+---
+
+# 前端界面
+
+- 页面入口按页面放在 `src/page/mainpage/`、`projectpage/`、`spacepage/`、`skillpage/`、`canvaspage/` 和 `errorpage/`；`src/page/assetpage/` 仅保留共用资产能力，不提供独立页面；聊天位于 `src/page/canvaspage/chat/`。跨页面且无单一业务归属的业务组件放 `src/page/components/`，有明确归属的组件留在所属页面，通用 UI 放 `src/components/ui/`；不创建空的模板目录。
+- 新增或修改 TSX 时按根目录 `AGENTS.md` 的“React 页面与组件拆分”检查本次涉及的职责边界、状态归属和验证要求；约 300 行等原有阈值用于触发职责检查，本次涉及的手写 TSX 超过 500 行时必须按 [AI 开发补充规范](ai-development.mdc) 拆分，不得压缩代码规避。
+- 每次涉及 Entity 图片的界面任务均须核对 [AI 开发补充规范](ai-development.mdc) 中的“Entity 图片展示统一规则”及展示确认流程，覆盖列表小图、创建／编辑、放大预览、画布与会话等受影响入口；存量方形或圆形裁剪小图不得自行视为例外。
+- 组件选型和中文要求遵循全局规则；当前 shadcn/ui 配置是 Base UI 的 `base-nova` 风格。复用现有组件属性和组合，不直接套用不同底层库的 API。
+- 修改基础组件前检查 `src/components/ui/` 中的实际实现及业务调用方；新增组件后核对导入路径和当前组件配置。
+- 图标优先使用配置中的 `@tabler/icons-react`；shadcn CLI 的 `tabler` 图标配置与现有组件保持一致。
+- 统一使用 shadcn/ui 默认外观与 Tailwind 4；唯一主题入口为 `src/styles/tailwind.css`，在 `main.tsx` 中先于 App 导入。原生 HTML 与工具类处理普通布局；复杂画布、媒体与富文本规则使用 components 层 Less，经 Vite 编译为 CSS。Tailwind 框架入口保持 CSS；不新增组件视觉别名或模式切换。
+- 保留键盘操作、焦点、无障碍名称、加载、禁用、错误、空状态和取消行为；浮层与画布缩放、拖拽、快捷键交互需一并检查。
+- 消息、弹窗和通知复用现有封装，先检查调用方使用的宿主，不另建全局消息系统。
+- 页面入口或角色控制变更时读 `.cursor/docs/routes-permission.md`，不要假定存在独立路由配置表。
+
+实现入口见 `.cursor/docs/ui-patterns.md`；验证见 `.cursor/docs/testing-validation.md`。
+
+- 使用基础组件和小型组合的实际类型与回调契约，不模拟旧事件或新增 any。组件默认状态、Portal 层级、键盘焦点和画布快捷键需要一并验证。

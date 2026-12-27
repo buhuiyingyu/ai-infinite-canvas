@@ -1,0 +1,104 @@
+/* 会话面板布局、状态文字扫光、消息折叠动效与编辑器局部样式。 */
+@layer components {
+  /* 光带从文字左侧移到右侧，离开字形后静止两秒，循环复位时两端均为原色。 */
+  @keyframes tc-chat-activity-shimmer {
+    from { mask-position: 100% center; }
+    33.333%, to { mask-position: 0% center; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* 只在字形内改变透光度，按标题宽度缩放，不改变文字颜色、折叠按钮或布局。 */
+    .tc-chat-activity-running {
+      mask-image: linear-gradient(90deg,
+        #000 40%, rgba(0, 0, 0, 0.86) 42%, rgba(0, 0, 0, 0.34) 47%,
+        rgba(0, 0, 0, 0.22) 50%,
+        rgba(0, 0, 0, 0.34) 53%, rgba(0, 0, 0, 0.86) 58%, #000 60%);
+      mask-size: 266% 100%;
+      mask-repeat: no-repeat;
+      animation: tc-chat-activity-shimmer 3s linear infinite;
+    }
+
+    /* 取消后保留原状态文案，移除遮罩以免文字停在半亮的位置。 */
+    .tc-ai-chat-bubble--paused .tc-chat-activity-running {
+      animation: none;
+      mask-image: none;
+    }
+  }
+
+  .tc-chat-disclosure-panel {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @ease: cubic-bezier(0.25, 0.7, 0.3, 1);
+
+    .tc-chat-disclosure-arrow {
+      transition: rotate 300ms @ease;
+    }
+
+    /* Base UI 只在过渡期间提供像素高度，结束后恢复自然高度以适应换行和内容更新。 */
+    .tc-chat-disclosure-panel {
+      height: var(--collapsible-panel-height);
+      transition: height 300ms @ease, opacity 300ms @ease;
+
+      &[data-starting-style], &[data-ending-style] {
+        height: 0;
+        opacity: 0;
+      }
+    }
+
+    /* 分隔线和内边距一起收进面板，按钮先淡出，避免收尾时文字被裁掉。 */
+    .tc-todo-progress__actions {
+      height: var(--collapsible-panel-height);
+      transition: height 160ms @ease;
+      > div { transition: opacity 100ms @ease, transform 100ms @ease; }
+      &[data-ending-style] {
+        height: 0;
+        > div { opacity: 0; transform: translateY(4px); }
+      }
+    }
+
+    /* 浮层定位依赖完整尺寸，只改变可见范围。展开时预留阴影，翻到胶囊下方时反向揭开。 */
+    .tc-todo-progress__popup {
+      clip-path: inset(-36px);
+      transition-property: clip-path, opacity;
+      transition-timing-function: @ease;
+
+      &[data-starting-style], &[data-ending-style] {
+        clip-path: inset(100% -36px 0);
+        opacity: 0;
+
+        &[data-side='bottom'] {
+          clip-path: inset(0 -36px 100%);
+        }
+      }
+    }
+  }
+
+  /* 共用 Sheet 的 top-3 位于 utilities 层；仅展开态覆盖它，与顶部留白 12px 的标题行居中对齐。 */
+  :root .tc-ai-chat--expanded [data-slot='sheet-close'] {
+    top: 8px !important;
+  }
+  /* AI 正文贴齐消息列；工具卡继续使用各自的表面样式。 */
+  :root .tc-ai-chat-bubble--assistant [data-slot="bubble-content"] {
+    color: var(--foreground);
+  }
+  :root .tc-ai-chat a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  :root .tc-ai-chat .tc-ai-chat__refs {
+    gap: 8px;
+  }
+  :root .tc-ai-chat .tc-ai-chat__attached-doc {
+    border-radius: var(--radius-lg);
+  }
+  :root .tc-ai-chat .tc-ai-chat-bubble__content {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  :root
+    .tc-ai-chat.tc-ai-chat--dock-left.tc-ai-chat--expanded {
+    container-type: inline-size;
+  }
+}

@@ -1,0 +1,38 @@
+---
+description: 画布图结构、节点能力、执行调度及版本化保存约束。
+globs:
+  - "src/page/canvaspage/*.{ts,tsx}"
+  - "src/stores/canvasStore.ts"
+  - "src/page/canvaspage/components/**/*.{ts,tsx}"
+  - "src/page/canvaspage/dnd/**/*.{ts,tsx}"
+  - "src/page/canvaspage/edges/**/*.{ts,tsx}"
+  - "src/page/canvaspage/nodes/**/*.{ts,tsx}"
+  - "src/page/canvaspage/panels/**/*.{ts,tsx}"
+  - "src/page/canvaspage/utils/**/*.{ts,tsx}"
+  - "src/page/canvaspage/flows/**/*.{ts,tsx}"
+  - "src/page/canvaspage/runner/**/*.ts"
+  - "src/page/canvaspage/chat/canvas*.ts"
+  - "src/page/projectpage/projectCanvasEntry.ts"
+  - "src/lib/flows/cardBundleSave.ts"
+  - "src/lib/models/**/*.{ts,tsx}"
+  - "src/lib/resources/**/*.ts"
+  - "src/stores/uploadRuntimeStore.ts"
+alwaysApply: false
+---
+
+# 画布与执行
+
+- 涉及画布内容的代码按根目录 `AGENTS.md` 的“画布节点结构与类型核对”执行；先对照 `GET /imagestudio/imgapi/v1/canvas/config/node-templates` 的当前响应及 [画布配置接口说明](../../docs/features/canvas-config.md#画布节点结构核对依据)，再处理运行态与保存态适配。
+- 修改节点类型先检查 `taskNodeSchema.ts`、`canvasConfigRuntime.ts`、渲染入口和执行器，不能只添加外观而忽略参数、连接和执行。
+- 节点 id、边端点、handle、父子关系和坐标体系沿用既有图操作；更新结果时保留用户布局与不相关节点。
+- 连接规则、语义绑定和序列化复用 `src/page/canvaspage/utils/` 与图协调逻辑，不复制近似实现。
+- 执行分发以 `src/page/canvaspage/runner/dag.ts` 实际判断为准；所有任务进入远程执行器，未接入的节点明确报错，不生成本地替代结果。
+- 保留上游依赖、引用资产、取消、失败及结果回写的语义，避免重复提交有成本的生成任务。
+- 画布加载及保存保留 projectId、ownerType、ownerId；项目、章节、镜头不能互相代用。
+- 更新已有画布以读取到的画布、组根和节点版本为基线；元数据按产品约定发送已读画布版本加一，节点改删按卡片包协议处理。409 冲突不得覆盖其他窗口的编辑；组层级变化只递增组根版本。Swagger 的版本描述与前端预加一约定冲突，联调前不得宣称已获服务端确认。
+- 持久化使用既有清理与序列化链路；更改格式时检查已有画布的读取兼容性。
+- 共用协议从工作区别名导入，不在 Web 中另造同名结构。
+
+入口与验证场景见 `.cursor/docs/canvas-runner.md`。
+
+- 模型选项复用 `src/lib/models/useModelOptions.ts` 和公共目录，直接使用真实模型 ID，不推断供应商或旧目录别名；资源句柄按所属管理器获取与释放。

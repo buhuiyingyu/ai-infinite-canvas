@@ -1,0 +1,180 @@
+/* 维护空间页 Entity 列表与创作档案的布局、画幅及悬停样式。 */
+@layer components {
+.space-archive .asset-center-panel-kind-filter {
+  margin-bottom: 24px;
+}
+.space-archive .asset-center-panel-card-media {
+  aspect-ratio: 3 / 4;
+}
+/* 以柔和的起止速度缩放图片，保留卡片占位和角落操作的位置。 */
+.space-archive .asset-center-panel-card-image {
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .space-archive .asset-center-panel-card-item:hover .asset-center-panel-card-image {
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .space-archive .asset-center-panel-card-image {
+    transition: none;
+  }
+}
+}
+
+@layer utilities {
+  /* 页签贴齐内容左边缘，选中线沿底部分隔线展示，间距与参考稿保持一致。 */
+  .space-content-tabs[data-slot="tabs-list"] {
+    height: 44px;
+    gap: 28px;
+    padding: 0;
+
+    [data-slot="tabs-trigger"] {
+      height: 100%;
+      flex: none;
+      padding: 0 0 12px;
+      border: 0;
+      border-radius: 0;
+      font-size: 15px;
+      font-weight: 400;
+      color: #64748b;
+
+      &[data-active] { color: var(--foreground); font-weight: 600; }
+      &[data-orientation="horizontal"]::after { bottom: -1px; height: 2px; }
+      &[data-active]::after { background: #8b5cf6; }
+    }
+  }
+
+  /* 两个空间页签共用分段按钮外观；固定行高与零纵向内边距，避免字号覆盖后文字偏移。 */
+  .space-entity .entity-filters > div:first-child,
+  .space-archive nav[aria-label="创作档案类型"] > div {
+    gap: 0;
+    padding: 3px;
+    border-radius: 10px;
+    background: #f1f5f9;
+
+    button {
+      height: 30px;
+      padding-block: 0;
+      padding-inline: 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 20px;
+      font-weight: 400;
+      color: #64748b;
+
+      &[data-pressed] {
+        background: var(--background);
+        color: var(--foreground);
+        font-weight: 500;
+        box-shadow: 0 1px 3px #0f172a0d;
+      }
+    }
+  }
+
+  /* 样式限定在空间页，画布浮层继续使用原有尺寸和操作布局。 */
+  .space-entity {
+    container-type: inline-size;
+
+    .entity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+    /* 角色封面与添加卡使用竖版比例，宽度继续由既有网格列宽决定。 */
+    .entity-grid-character .entity-cover,
+    .entity-grid-character .entity-create { aspect-ratio: 9 / 16; }
+    .entity-cover { background: #f8f8fa; }
+    /* 仅缩放图片，容器与兄弟操作区保持原位和尺寸。 */
+    @media (hover: hover) {
+      .entity-card:hover .entity-cover img { transform: scale(1.02); }
+    }
+    /* 三类主体图片均按原比例完整居中展示，比例不一致时保留背景留白。 */
+    .entity-cover img { object-fit: contain; transition: transform 200ms ease; }
+    .entity-name { font-size: 13px; transition: color 150ms; }
+    .entity-card:hover .entity-name,
+    .entity-card:focus-within .entity-name { color: var(--primary); }
+
+    .entity-create {
+      background: #f8f9fc;
+      border-color: #d5dbea;
+      color: var(--muted-foreground);
+
+      > span { gap: 12px; font-size: 13px; font-weight: 400; }
+      > span > span:first-child {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+        box-shadow: 0 1px 3px #0000000d;
+        transform: none;
+        svg { width: 18px; height: 18px; }
+      }
+      &:hover, &:focus-visible {
+        border-color: color-mix(in srgb, var(--primary) 40%, white);
+        background: color-mix(in srgb, var(--primary) 4%, white);
+        color: var(--primary);
+      }
+    }
+
+    /* 操作区贴右下角收拢，窄卡片允许发送按钮收缩，避免覆盖整张图片底边。 */
+    [data-entity-card-actions] {
+      left: auto;
+      width: max-content;
+      max-width: calc(100% - 16px);
+      gap: 6px;
+    }
+    [data-entity-card-actions] > button:not([data-slot="dropdown-menu-trigger"]) {
+      flex: 0 1 88px;
+      width: 88px;
+    }
+    [data-entity-card-actions] > button,
+    [data-entity-card-actions] > [data-slot="dropdown-menu-trigger"] {
+      height: 32px;
+      border-radius: 9px;
+    }
+    [data-entity-card-actions] > [data-slot="dropdown-menu-trigger"] { width: 32px; flex-shrink: 0; margin-left: 0; }
+
+    /* 角色卡操作区左右各留 8px，发送按钮填满管理按钮之外的宽度；横版分类沿用 88px。 */
+    .entity-grid-character [data-entity-card-actions] {
+      left: 8px;
+      width: auto;
+    }
+    .entity-grid-character [data-entity-card-actions] > button:not([data-slot="dropdown-menu-trigger"]) {
+      flex: 1;
+      width: auto;
+    }
+  }
+
+  /* 菜单经 Portal 渲染，以专用类限定空间页的悬停及键盘高亮。 */
+  .space-entity-menu {
+    width: 132px;
+    padding: 6px;
+    border-radius: 8px;
+    box-shadow: 0 10px 24px #1820341f, 0 0 0 1px #e1e5ee;
+
+    [data-slot="dropdown-menu-item"] {
+      min-height: 34px;
+      padding: 8px 10px;
+      gap: 8px;
+      font-size: 12px;
+      border-radius: 6px;
+
+      svg { width: 14px; height: 14px; }
+      &:hover, &:focus, &[data-highlighted] { background: #f4f4fa; }
+      &[data-variant="destructive"] { color: var(--destructive); }
+    }
+  }
+
+  @container (min-width: 520px) {
+    .space-entity .entity-grid-character { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (min-width: 760px) {
+    .space-entity .entity-grid-character { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .space-entity .entity-grid-landscape { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @container (min-width: 1000px) {
+    .space-entity .entity-grid-character { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .space-entity .entity-grid-landscape { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .space-entity .entity-name { transition: none; }
+    .space-entity .entity-cover img { transition: none; }
+    .space-entity .entity-card:hover .entity-cover img { transform: none; }
+  }
+}

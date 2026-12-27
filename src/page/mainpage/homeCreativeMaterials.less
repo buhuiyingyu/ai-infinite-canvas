@@ -1,0 +1,130 @@
+// 首页素材纸片的排布、拖动反馈及键盘焦点；留白不足时按容器宽度隐藏。
+@layer components {
+  .home-creative-materials {
+    position: absolute;
+    inset: -8px 0 -14px;
+    color: #393633;
+
+    &__wing {
+      isolation: isolate;
+      display: none;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      // 输入框最大宽 880px；向页面内边距借用 25px，靠近输入框一侧保留 19px。
+      width: calc((100% - 880px) / 2 + 6px);
+      &--left { left: -25px; }
+      &--right { right: -25px; }
+    }
+    &__piece {
+      --decoration-max-scale: 1.025;
+      --decoration-hover-lift: 2px;
+      position: absolute;
+      display: block;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      cursor: grab;
+      touch-action: none;
+      pointer-events: auto;
+      &:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: 3px; }
+      &[data-decoration-held] { cursor: grabbing; }
+    }
+    &__paper {
+      display: block;
+      width: 100%;
+      border-radius: 3px;
+      background: #fffefb;
+      transform: rotate(var(--decoration-angle));
+      box-shadow: 0 2px 3px #241c1412, 0 6px 12px -4px #382d2b33, 0 0 0 1px #40372a10;
+      transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+      img { display: block; width: 100%; border-radius: 1px; object-fit: cover; pointer-events: none; }
+    }
+    &__caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7% 2% 1%;
+      font: 600 8px/1.1 ui-monospace, monospace;
+      letter-spacing: .07em;
+      b { color: #8f8c88; font-size: 7px; font-weight: 500; }
+    }
+    // 百分比位置减去纸片自身同等百分比，保持与参考站相同的可用留白定位。
+    &__print {
+      --decoration-angle: -8deg;
+      width: min(115px, 81%);
+      left: 33%; top: 8%; translate: -33% -8%;
+      .home-creative-materials__paper { padding: 5% 5% 6%; }
+      img { aspect-ratio: 4 / 4.45; object-position: 50% 39%; }
+    }
+    &__proof {
+      --decoration-angle: 7deg;
+      width: min(142px, 81%);
+      left: 65%; top: 17%; translate: -65% -17%;
+      .home-creative-materials__paper { padding: 4% 4% 6%; }
+      img { aspect-ratio: 1.48; object-position: center; }
+      .home-creative-materials__caption { padding: 6% 2% 0; }
+    }
+    &__palette {
+      --decoration-angle: 7deg;
+      display: none;
+      width: min(97px, 81%);
+      left: 68%; top: 93%; translate: -68% -93%;
+      .home-creative-materials__paper { padding: 7%; background: #f8f5f0; }
+      .home-creative-materials__caption { font-size: 7px; }
+    }
+    &__swatches { display: flex; aspect-ratio: 2.9; i { flex: 1; } }
+    &__film {
+      --decoration-angle: -6deg;
+      display: none;
+      width: min(115px, 81%);
+      left: 28%; top: 93%; translate: -28% -93%;
+      .home-creative-materials__paper {
+        position: relative;
+        padding: 7% 4%;
+        border-radius: 2px;
+        background: #343332;
+        &::before, &::after {
+          content: '';
+          position: absolute;
+          left: 4%; right: 4%; height: 2px;
+          background: repeating-linear-gradient(90deg, #d2c4aa 0 4px, transparent 4px 9px);
+          opacity: .8;
+        }
+        &::before { top: 4%; }
+        &::after { bottom: 4%; }
+      }
+    }
+    &__frames {
+      display: flex;
+      gap: 3%;
+      img { width: 48.5%; aspect-ratio: 1.36; object-position: 24% 40%; }
+      img + img { object-position: 78% 60%; }
+    }
+  }
+
+  // 对应侧翼至少 62px／85px 可用宽度；侧栏变化会自然触发容器查询。
+  @container creative-stage (width >= 992px) {
+    .home-creative-materials__wing { display: block; }
+  }
+  @container creative-stage (width >= 1038px) {
+    .home-creative-materials__palette, .home-creative-materials__film { display: block; }
+  }
+  @media (hover: hover) {
+    .home-creative-materials__piece:hover .home-creative-materials__paper {
+      transform: rotate(var(--decoration-angle)) translateY(-2px);
+      box-shadow: 0 5px 6px #241c1413, 0 9px 17px -5px #382d2b38;
+    }
+  }
+  // 拖动位移由外层按钮承担，纸片仅处理倾角和放大，避免两个变换互相覆盖。
+  .home-creative-materials__piece[data-decoration-held] .home-creative-materials__paper {
+    transform: rotate(0deg) scale(1.025);
+    box-shadow: 0 8px 17px -4px #382d2b40;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-creative-materials__paper { transition: none; }
+    .home-creative-materials__piece:hover .home-creative-materials__paper,
+    .home-creative-materials__piece[data-decoration-held] .home-creative-materials__paper { transform: rotate(var(--decoration-angle)); }
+  }
+}

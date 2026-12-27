@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout web
+        uses: actions/checkout@v4
+        with:
+          path: muse/web
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: muse/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: muse/web
+
+      - name: Test
+        run: npm test
+        working-directory: muse/web
+
+      - name: Build
+        run: npm run build
+        working-directory: muse/web

@@ -1,0 +1,135 @@
+// 首页创作标题、设计选框、便签拖动反馈及协作光标动效。
+@layer components {
+  .home-creative-intro {
+    isolation: isolate;
+    --intro-selection: #087cc1;
+
+    &__selection { border: 1.4px solid var(--intro-selection); padding: 8px 18px 10px; }
+    &__title {
+      font-size: clamp(16px, 4.4cqi, 27px);
+      line-height: 1.26;
+      font-weight: 500;
+      letter-spacing: -.04em;
+      span { color: #626971; opacity: .78; }
+      strong { color: #181e24; opacity: .78; font-weight: 600; }
+    }
+    &__label {
+      position: absolute;
+      right: -1px;
+      bottom: calc(100% + 4px);
+      padding: 2px 6px 3px;
+      border-radius: 3px;
+      background: var(--intro-selection);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+    &__corner {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 1.4px solid var(--intro-selection);
+      border-radius: 50%;
+      background: white;
+    }
+    &__cursor {
+      position: absolute;
+      flex-direction: column;
+      align-items: flex-start;
+      svg { display: block; }
+      b {
+        margin: -2px 0 0 12px;
+        border-radius: 99px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+      &--tereza {
+        left: 14%;
+        bottom: 12px;
+        path { fill: #a6dcf2; stroke: #2b3945; }
+        b { background: #a6dcf2; color: #173347; }
+      }
+      &--ai {
+        right: 16%;
+        bottom: 24px;
+        path { fill: #fa572e; stroke: white; }
+        b { background: #ff6239; color: #251712; }
+      }
+    }
+    &__note {
+      --decoration-angle: 3deg;
+      position: absolute;
+      top: 18%;
+      right: 1.5%;
+      width: 91px;
+      height: 61px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      &:focus-visible { outline: 2px solid var(--intro-selection); outline-offset: 4px; border-radius: 3px; }
+      &[data-decoration-held] { cursor: grabbing; }
+      &[data-decoration-held] .home-creative-intro__note-paper { box-shadow: 0 9px 18px -5px #25442d45; }
+    }
+    &__note-paper {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: start center;
+      padding: 11px 2px 2px;
+      border-radius: 3px;
+      background: #87d99d;
+      color: #172d25;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -.025em;
+      transform: rotate(var(--decoration-angle));
+      box-shadow: 0 6px 13px -5px #25442d32;
+      transition: box-shadow 140ms ease-out;
+    }
+  }
+
+  // 侧栏展开后也按输入区自身宽度避让标题，不依赖浏览器视口宽度。
+  @container creative-intro (width < 800px) {
+    .home-creative-intro__cursor--tereza { left: 6%; }
+    .home-creative-intro__cursor--ai { right: 9%; bottom: 6px; }
+    .home-creative-intro__selection { padding-inline: 12px; }
+  }
+
+  // 仅平移整个光标标签，避免图标与姓名分离；错开周期模拟独立协作光标。
+  @keyframes home-creative-intro-tereza {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    35% { transform: translate3d(8px, -5px, 0); }
+    68% { transform: translate3d(-5px, -9px, 0); }
+  }
+
+  @keyframes home-creative-intro-ai {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    44% { transform: translate3d(-9px, 7px, 0); }
+    76% { transform: translate3d(4px, 3px, 0); }
+  }
+
+  // 只在允许动态效果时启动动画；减少动态效果时保留原始静态位置。
+  @media (prefers-reduced-motion: no-preference) {
+    .home-creative-intro__cursor--tereza {
+      animation: home-creative-intro-tereza 11s ease-in-out infinite;
+    }
+
+    .home-creative-intro__cursor--ai {
+      animation: home-creative-intro-ai 8s ease-in-out infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-creative-intro__note-paper { transition: none; }
+  }
+}

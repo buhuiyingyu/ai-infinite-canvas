@@ -1,0 +1,56 @@
+/* 悬浮任务固定在输入区上方，完成或取消时收起步骤条和它占用的消息间距。 */
+@layer components {
+  .tc-chat-task-workspace {
+    .tc-ai-chat__messages {
+      padding-bottom: calc(var(--chat-task-inset, 0px) + 16px);
+    }
+    [data-slot='scroll-area-viewport'] {
+      scroll-padding-bottom: calc(var(--chat-task-inset, 0px) + 16px);
+    }
+  }
+  .tc-chat-task-dock {
+    max-height: var(--chat-task-max-height);
+    row-gap: 0.5rem;
+    > :not([hidden]) { pointer-events: auto; }
+    &__checklist:not([hidden]) { display: flex; flex-direction: column; }
+    &__checklist > section {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      /* 卡片原位的 my-3 位于 utilities 层，悬浮时统一由宿主的 gap 控制间距。 */
+      margin: 0 !important;
+      box-shadow: 0 6px 20px rgb(35 43 66 / 10%);
+      > header, > footer { flex-shrink: 0; }
+      > ul { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    }
+    .tc-todo-progress { margin: 0 !important; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @exit: var(--todo-exit-duration, 200ms) cubic-bezier(0.25, 0.7, 0.3, 1);
+    .tc-chat-task-workspace[data-todo-dismissing] { --todo-exit-duration: 160ms; }
+    .tc-chat-task-workspace[data-clearing] .tc-ai-chat__messages {
+      transition: padding-bottom @exit;
+    }
+    .tc-chat-task-dock {
+      &__todo:not([hidden]) {
+        display: grid;
+        grid-template-rows: 1fr;
+      }
+      /* 胶囊底边贴住清单或输入区，收起网格行时保留按钮本身的高度和阴影。 */
+      .tc-todo-progress { min-height: 0; align-items: flex-end; transform-origin: center bottom; }
+      &[data-todo-fading] {
+        row-gap: 0;
+        transition: row-gap @exit;
+        .tc-chat-task-dock__todo:not([hidden]) {
+          grid-template-rows: 0fr;
+          transition: grid-template-rows @exit;
+        }
+        .tc-todo-progress {
+          transform: translateY(6px) scale(0.96);
+          opacity: 0;
+          transition: transform @exit, opacity @exit;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+/* 控制桌面侧栏滚动条的对称占位与外观，避免菜单偏移及滑块交互时出现原生高亮。 */
+@layer components {
+  @media (min-width: 64rem) {
+    .workspace-navigation {
+      // 无论菜单是否溢出，两侧始终保留相同滚动条宽度，避免出现滚动条时菜单横向移动。
+      scrollbar-gutter: stable both-edges;
+      scrollbar-width: thin;
+      scrollbar-color: var(--background) var(--background);
+
+      @supports selector(::-webkit-scrollbar) {
+        // 标准属性的非 auto 值会覆盖伪元素样式，需先交还自定义滚动条绘制。
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+
+        &::-webkit-scrollbar {
+          width: 8px;
+          background: var(--background);
+        }
+
+        &::-webkit-scrollbar-track,
+        &::-webkit-scrollbar-thumb,
+        &::-webkit-scrollbar-thumb:hover,
+        &::-webkit-scrollbar-thumb:active,
+        &::-webkit-scrollbar-corner {
+          background: var(--background);
+          border: none;
+          box-shadow: none;
+        }
+
+        &::-webkit-scrollbar-button {
+          display: none;
+        }
+      }
+    }
+  }
+}

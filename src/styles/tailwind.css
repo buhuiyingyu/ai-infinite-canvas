@@ -1,0 +1,78 @@
+/* 唯一的视觉 token 与 Tailwind 入口；组件外观由 shadcn/ui 提供。 */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/noto-sans-sc";
+
+/* 仅显式 .dark 类启用模板深色变体；项目当前固定浅色，不随系统偏好切换。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  /* 两种字体随站点部署；英文和数字优先使用 Geist，中文交给 Noto Sans SC。 */
+  --font-sans: "Geist Variable", "Noto Sans SC Variable", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --color-background: var(--background);
+  --color-canvas-background: var(--canvas-background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #ffffff;
+  /* 画布专用底色，与参考站一致；白色柔光渐变由基础网格背景承载。 */
+  --canvas-background: #f1f4f8;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #4953f8;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --border: #e4e4e7;
+  --scrollbar-thumb: #d4d4d8;
+  --scrollbar-thumb-hover: #b4b4bc;
+  --scrollbar-thumb-active: #a1a1aa;
+  --input: #e4e4e7;
+  --ring: #4953f8;
+}
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  /* 原生控件按实际操作显示光标；画布和业务组件的专用光标可覆盖这些基础规则。 */
+  :where(button, a[href], select, summary, input[type='button'], input[type='submit'], input[type='reset'], input[type='checkbox'], input[type='radio'], input[type='file'], input[type='range'], input[type='color']) { cursor: pointer; }
+  :where([role='button'], [role='link'], [role='menuitem'], [role='option'], [role='tab']):not([aria-disabled='true'], [data-disabled]) { cursor: pointer; }
+  :where(input:not([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio'], [type='file'], [type='range'], [type='color']), textarea, [contenteditable='true']) { cursor: text; }
+  :where(button, input, select, textarea):disabled { cursor: not-allowed; }
+  :where([role='button'], [role='link'], [role='menuitem'], [role='option'], [role='tab'])[aria-disabled='true'] { cursor: not-allowed; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='button'], [data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'] { transition: none; }
+}

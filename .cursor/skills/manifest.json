@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "description": "Aideaon Web 工作流辅助索引；技能说明以各 SKILL.md 为准，验证命令统一维护在验证文档。",
+  "commonRules": [
+    ".cursor/rules/global.mdc",
+    ".cursor/rules/testing.mdc"
+  ],
+  "validationDoc": ".cursor/docs/testing-validation.md",
+  "skills": [
+    {
+      "id": "feature-development",
+      "title": "功能开发",
+      "file": ".cursor/skills/feature-development/SKILL.md",
+      "triggers": [
+        "新增页面",
+        "修改组件",
+        "UI",
+        "交互",
+        "表单",
+        "主题",
+        "节点界面"
+      ]
+    },
+    {
+      "id": "api-service-development",
+      "title": "API 开发",
+      "file": ".cursor/skills/api-service-development/SKILL.md",
+      "triggers": [
+        "接口",
+        "API",
+        "请求",
+        "代理",
+        "Mock",
+        "DTO"
+      ]
+    },
+    {
+      "id": "agent-chat-development",
+      "title": "聊天开发",
+      "file": ".cursor/skills/agent-chat-development/SKILL.md",
+      "triggers": [
+        "聊天",
+        "Agent Chat",
+        "SSE",
+        "恢复运行",
+        "取消任务",
+        "工具进度",
+        "流式"
+      ]
+    },
+    {
+      "id": "bugfix",
+      "title": "缺陷修复",
+      "file": ".cursor/skills/bugfix/SKILL.md",
+      "triggers": [
+        "修复",
+        "报错",
+        "回归",
+        "不生效",
+        "异常",
+        "bug"
+      ]
+    },
+    {
+      "id": "code-review",
+      "title": "代码审查",
+      "file": ".cursor/skills/code-review/SKILL.md",
+      "triggers": [
+        "审查",
+        "review",
+        "PR",
+        "检查代码"
+      ]
+    },
+    {
+      "id": "documentation",
+      "title": "文档维护",
+      "file": ".cursor/skills/documentation/SKILL.md",
+      "triggers": [
+        "文档",
+        "说明",
+        "架构",
+        "接口说明"
+      ]
+    },
+    {
+      "id": "code-documentation",
+      "title": "代码注释与说明",
+      "file": ".cursor/skills/code-documentation/SKILL.md",
+      "triggers": [
+        "代码注释",
+        "函数注释",
+        "文件头说明",
+        "源码说明"
+      ]
+    },
+    {
+      "id": "refactor",
+      "title": "重构",
+      "file": ".cursor/skills/refactor/SKILL.md",
+      "triggers": [
+        "重构",
+        "refactor",
+        "去重",
+        "整理代码"
+      ]
+    }
+  ],
+  "baselineDoc": ".cursor/docs/project-audit.md"
+}

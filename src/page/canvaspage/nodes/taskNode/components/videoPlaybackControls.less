@@ -1,0 +1,50 @@
+/* 视频原片接替封面参与布局，避免封面与视频比例不一致时裁边或补边。 */
+.video-content-media:has(> .video-content-natural) {
+  > .video-content-player, > .video-content-placeholder { display: none; }
+}
+
+/* 视频节点专用的底部渐变与滑块外观。 */
+.video-playback-overlay {
+  background: linear-gradient(to top, rgb(0 0 0 / 52%), rgb(0 0 0 / 36%) 32%, transparent 70%);
+}
+
+.video-playback-controls {
+  cursor: default;
+  user-select: none;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+
+  [data-slot='button'] {
+    color: white;
+    border-radius: 50%;
+    &:hover, &:focus-visible { background: rgb(255 255 255 / 15%); }
+  }
+
+  [data-slot='slider-track'] {
+    background: rgb(255 255 255 / 40%);
+    &[data-orientation='horizontal'] { height: 3px; }
+    &[data-orientation='vertical'] { width: 3px; }
+  }
+  [data-slot='slider-range'] { background: white; }
+  [data-slot='slider-thumb'] {
+    width: 8px;
+    height: 8px;
+    border: 0;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+    transition: scale 150ms;
+  }
+  [data-slot='slider']:is(:hover, :has(:focus-visible), [data-dragging]) [data-slot='slider-thumb'] {
+    scale: 1.25;
+  }
+
+  /* 浮层与喇叭之间的留白也可悬停，移向滑块时保持展开。 */
+  .video-playback-volume-panel {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 150ms, visibility 150ms;
+    [data-slot='slider'] > div { min-height: 0; }
+  }
+  .video-playback-volume:is(:hover, :has(:focus-visible), :has([data-dragging])) .video-playback-volume-panel {
+    visibility: visible;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,78 @@
+/* 管理画布底部两组操作条的定位、安全间距及小地图几何。 */
+@layer components {
+:root {
+  --canvas-toolbar-left: 76px;
+}
+/* 折叠入口缩小后仍保留操作条定位；展开后与画布左缘保持 10px 间距。 */
+:root:has(.tc-ai-chat--expanded) {
+  --canvas-toolbar-left: 10px;
+}
+.react-flow__panel.canvas-toolbar-position {
+  /* 画布本身不再让位，仅将操作条移到聊天抽屉右侧。 */
+  left: calc(var(--tc-ai-chat-reserved-width, 0px) + var(--canvas-toolbar-left)) !important;
+  transition: left 220ms ease;
+  transform: none !important;
+  margin: 0 0 max(16px, env(safe-area-inset-bottom)) !important;
+  z-index: 20;
+}
+/* 空状态在未被抽屉覆盖的区域居中，顶部仍由同一张真实画布铺满。 */
+.canvas-empty-state {
+  left: var(--tc-ai-chat-reserved-width, 0px);
+  transition: left 220ms ease;
+}
+body.tc-ai-chat-resizing .canvas-empty-state,
+body.tc-ai-chat-resizing .react-flow__panel.canvas-toolbar-position {
+  transition: none;
+}
+.react-flow__panel.canvas-viewport-toolbar-position {
+  /* 与右上角创作档案对齐：横向使用同一档边距，纵向留出 8px 与安全区。 */
+  margin: 0 16px max(8px, env(safe-area-inset-bottom)) 0 !important;
+  z-index: 20;
+}
+@media (max-width: 640px) {
+  .react-flow__panel.canvas-viewport-toolbar-position {
+    margin-right: 8px !important;
+  }
+}
+/* 新增菜单跟随左侧入口，宽度不足时保留窗口两侧的安全距离。 */
+.add-node-panel {
+  left: min(calc(var(--tc-ai-chat-reserved-width, 0px) + var(--canvas-toolbar-left)), max(16px, calc(100vw - 296px))) !important;
+  transform: none !important;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--canvas-action-bar-height, 46px) + 12px) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__panel.canvas-toolbar-position,
+  .canvas-empty-state {
+    transition: none;
+  }
+}
+/* 窄视口将主操作条上移一行，右下角视图操作仍贴底且可完整点击。 */
+@media (max-width: 480px) {
+  .react-flow__panel.canvas-toolbar-position {
+    margin-bottom: max(96px, calc(env(safe-area-inset-bottom) + 80px)) !important;
+  }
+  /* 新增面板使用内联底部坐标，需同步主操作条上移量以保留按钮上方的间距。 */
+  .add-node-panel {
+    bottom: calc(max(96px, calc(env(safe-area-inset-bottom) + 80px)) + var(--canvas-action-bar-height, 46px) + 12px) !important;
+  }
+}
+.canvas-toolbar-position [data-slot="separator"] {
+  display: block !important;
+}
+.canvas-toolbar-map .react-flow__minimap-svg {
+  width: 154px;
+  height: 96px;
+}
+:root .canvas-toolbar-map .react-flow__minimap {
+  position: static !important;
+  margin: 0 !important;
+  width: 154px !important;
+  height: 96px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+  /* 遮罩外使用浅紫色，未遮罩的当前视口透出粉色底面。 */
+  background: #f3d3e8 !important;
+}
+}

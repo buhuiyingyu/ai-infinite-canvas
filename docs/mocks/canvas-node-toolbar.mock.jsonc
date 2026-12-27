@@ -1,0 +1,66 @@
+// 历史工具栏结构示例；动作 ID 使用现行下划线值，ui 字段已退役，当前协议见 docs/features/node-toolbar-schema.md。
+{
+  "graphId": "demo-flow-brand-film", // 画布 ID；以下仅展示节点顶部按钮字段，不是完整 CanvasGraph。
+  "nodes": [
+    {
+      "id": "demo-visual-group",
+      "ui": {
+        "editor": [], // 必填编辑控件列表；本例无下方字段。
+        "action": [ // 后端顺序；解组、更多及三个排序项由前端固定追加。
+          { "id": "run_selected_group", "label": "整组执行", "icon": "player-play", "dividerBefore": false },
+          { "id": "create_group_template", "label": "创建模板", "icon": "layout-grid-add", "dividerBefore": false },
+          { "id": "create_group_workflow", "label": "创建工作流", "icon": "route", "dividerBefore": false }
+        ]
+      }
+    },
+    {
+      "id": "demo-key-visual",
+      "ui": {
+        "editor": [],
+        "action": [ // 文案、图标和分隔线均由接口下发，前端只按 ID 绑定执行模块。
+          { "id": "add_to_chat", "label": "添加到会话框", "icon": "message-circle-plus", "dividerBefore": false },
+          { "id": "reverse", "label": "反推提示词", "icon": "photo-search", "dividerBefore": true },
+          { "id": "upscale", "label": "高清", "icon": "photo-up", "dividerBefore": false },
+          { "id": "layer_split", "label": "图层拆分", "icon": "layers-difference", "dividerBefore": false },
+          { "id": "regenerate", "label": "重新生成", "icon": "refresh", "dividerBefore": false },
+          { "id": "preview", "label": "放大预览", "icon": "arrows-diagonal", "dividerBefore": true },
+          { "id": "download", "label": "下载", "icon": "download", "dividerBefore": false },
+          { "id": "prompt_info", "label": "查看提示词", "icon": "info-circle", "dividerBefore": false }
+        ]
+      }
+    },
+    {
+      "id": "demo-video",
+      "ui": {
+        "editor": [],
+        "action": [ // 无结果时不提供预览和下载。
+          { "id": "add_to_chat", "label": "添加到会话框", "icon": "message-circle-plus", "dividerBefore": false },
+          { "id": "regenerate", "label": "重新生成", "icon": "refresh", "dividerBefore": true },
+          { "id": "video_edit", "label": "编辑视频", "icon": "pencil", "dividerBefore": false },
+          { "id": "video_extend", "label": "延长视频", "icon": "player-track-next", "dividerBefore": false },
+          { "id": "prompt_info", "label": "查看提示词", "icon": "info-circle", "dividerBefore": false }
+        ]
+      }
+    },
+    {
+      "id": "demo-copy",
+      "ui": {
+        "editor": [],
+        "action": [
+          { "id": "add_to_chat", "label": "添加到会话框", "icon": "message-circle-plus", "dividerBefore": false },
+          { "id": "edit_text", "label": "编辑文本", "dividerBefore": true }
+        ]
+      }
+    },
+    {
+      "id": "demo-audio",
+      "ui": {
+        "editor": [],
+        "action": [
+          { "id": "add_to_chat", "label": "添加到会话框", "icon": "message-circle-plus", "dividerBefore": false },
+          { "id": "prompt_info", "label": "查看提示词", "icon": "info-circle", "dividerBefore": false }
+        ]
+      }
+    }
+  ]
+}

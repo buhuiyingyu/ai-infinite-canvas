@@ -1,0 +1,32 @@
+---
+description: Zustand、会话隔离、资源运行态和持久化边界。
+globs:
+  - "src/stores/*.ts"
+  - "src/storeHooks/*.ts"
+  - "src/page/canvaspage/chat/chatRunRecovery.ts"
+  - "src/page/canvaspage/chat/chatSessionKey.ts"
+  - "src/api/projectChat.ts"
+  - "src/components/ui/{modals,notifications}.tsx"
+  - "src/components/toast.tsx"
+  - "src/lib/models/useModelOptions.ts"
+  - "src/page/projectpage/**/*.{ts,tsx}"
+  - "src/page/canvaspage/utils/*serial*.ts"
+  - "src/page/canvaspage/utils/persistenceSanitizer.ts"
+alwaysApply: false
+---
+
+# 状态与存储
+
+- 组件局部状态留在组件；跨组件状态先复用所在业务的 Zustand store，不新建重复状态源。
+- Zustand 定义在 `src/stores/`，React 组合选择器在 `src/storeHooks/`；调用方导入具体文件，不建立聚合运行时入口。
+- 先确认状态属于画布、聊天标签、后台运行、资源或上传，避免将不同生命周期合并为一个 store。
+- 保留 store action 的归一化与不可变更新方式；派生值能直接计算时不另存一份。
+- 持久化只保存恢复确实需要的内容；鉴权存取复用 `src/stores/authStore.ts`，画布序列化复用既有清理函数。
+- 项目、画布和会话标识必须按现有作用域传递，不能用当前界面状态替代异步任务启动时的归属。
+- 清理行为按运行生命周期决定；不能在路由变化时统一清空仍需恢复的聊天运行。
+- 不把 Blob URL、对象实例或运行日志是否持久化视为统一规则，先检查当前序列化选项及调用方契约。
+- 上传和资源句柄使用已有管理器释放或取消，不在其他 store 中复制资源所有权。
+
+具体入口见 `.cursor/docs/state-storage.md`。
+
+- 聊天运行及 UI 宿主也有独立状态；排查状态时搜索实际 create、localStorage 和 sessionStorage 调用，不只搜索 Store 文件名。
